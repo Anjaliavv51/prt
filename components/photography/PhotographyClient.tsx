@@ -16,7 +16,6 @@ import {
   FaLocationDot,
   FaChevronLeft,
   FaChevronRight,
-  FaLock,
 } from "react-icons/fa6";
 
 interface PhotographyClientProps {
@@ -108,16 +107,6 @@ export default function PhotographyClient({
             <FaInstagram className="text-sm" />
             <span className="hidden sm:inline">Instagram</span>
           </a>
-
-          {/* Admin Link */}
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.04] text-xs text-neutral-400 hover:text-white hover:bg-white/[0.08] transition-all"
-            title="Admin Dashboard"
-          >
-            <FaLock className="text-[10px]" />
-            <span className="hidden sm:inline">Admin</span>
-          </Link>
         </div>
       </header>
 
@@ -268,6 +257,33 @@ export default function PhotographyClient({
                 </div>
               </div>
             ))}
+
+            {/* More Captures Coming Soon Showcase Card */}
+            <div className="relative rounded-2xl overflow-hidden border border-dashed border-purple/30 bg-[#0c102a]/40 p-6 flex flex-col justify-between items-center text-center group min-h-[300px]">
+              <div className="w-14 h-14 rounded-2xl bg-purple/10 border border-purple/30 flex items-center justify-center text-purple text-2xl mt-4 group-hover:scale-110 transition-transform">
+                <FaCamera />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-purple/20 text-purple border border-purple/30 inline-block mb-2">
+                  Curating Archive
+                </span>
+                <h3 className="text-base sm:text-lg font-bold text-white">
+                  More Visual Explorations Coming Soon
+                </h3>
+                <p className="text-xs text-neutral-400 mt-2 max-w-xs mx-auto leading-relaxed">
+                  Additional architectural series, macro textures, and visual storytelling pieces currently in curation. TODO(owner): upload more captures.
+                </p>
+              </div>
+              <a
+                href="https://www.instagram.com/nameits.any"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-pink-500/10 border border-pink-500/30 text-xs font-semibold text-pink-300 hover:text-white hover:bg-pink-500/20 transition-all mb-2"
+              >
+                <FaInstagram className="text-sm" />
+                <span>DM for Collaborations</span>
+              </a>
+            </div>
           </div>
         )}
       </div>

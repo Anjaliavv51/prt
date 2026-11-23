@@ -30,6 +30,7 @@ export default function CertificatesClient({
   const content = useLivePortfolioContent(initialContent);
   const certificates = content.certificates || [];
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedYear, setSelectedYear] = useState<string>("All");
   const [activeCertificate, setActiveCertificate] =
     useState<CertificateItem | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
@@ -45,16 +46,22 @@ export default function CertificatesClient({
       .catch(() => setIsAdmin(false));
   }, []);
 
-  // Extract unique categories
+  // Extract unique categories and years
   const categories = [
     "All",
     ...Array.from(new Set(certificates.map((c) => c.category || "Other"))),
   ];
+  const years = ["All", "2026", "2025", "2024"];
 
-  const filteredCertificates =
-    selectedCategory === "All"
-      ? certificates
-      : certificates.filter((c) => c.category === selectedCategory);
+  const filteredCertificates = certificates.filter((c) => {
+    const matchCat =
+      selectedCategory === "All" || c.category === selectedCategory;
+    const matchYear =
+      selectedYear === "All" ||
+      (c.issueDate && c.issueDate.includes(selectedYear)) ||
+      (c.title && c.title.includes(selectedYear));
+    return matchCat && matchYear;
+  });
 
   // Reset active page index when changing active certificate
   useEffect(() => {
@@ -104,17 +111,6 @@ export default function CertificatesClient({
           <FaArrowLeft className="group-hover:-translate-x-1 transition-transform" />
           <span>Back to Portfolio</span>
         </Link>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.04] text-xs text-neutral-400 hover:text-white hover:bg-white/[0.08] transition-all"
-            title="Admin Login & Management"
-          >
-            <FaLock className="text-[10px]" />
-            <span>Admin Portal</span>
-          </Link>
-        </div>
       </header>
 
       {/* Main Title Section */}
@@ -132,24 +128,48 @@ export default function CertificatesClient({
           publications, and recognized open-source contributions.
         </p>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
-          {categories.map((cat) => {
-            const isSelected = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
-                  isSelected
-                    ? "bg-purple text-white shadow-lg shadow-purple/30 border border-purple"
-                    : "bg-white/[0.04] text-neutral-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.08]"
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+        {/* Filter Pills: Category and Year */}
+        <div className="flex flex-col items-center gap-3 mt-8">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                    isSelected
+                      ? "bg-purple text-white shadow-lg shadow-purple/30 border border-purple"
+                      : "bg-white/[0.04] text-neutral-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.08]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-center gap-2 mt-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mr-1">
+              Year:
+            </span>
+            {years.map((yr) => {
+              const isSelected = selectedYear === yr;
+              return (
+                <button
+                  key={yr}
+                  onClick={() => setSelectedYear(yr)}
+                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                    isSelected
+                      ? "bg-white/20 text-white border border-purple/40"
+                      : "text-neutral-400 hover:text-white border border-white/5 bg-white/[0.02]"
+                  }`}
+                >
+                  {yr}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
