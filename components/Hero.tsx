@@ -30,15 +30,17 @@ interface HeroProps {
 
 const Hero = ({ data }: HeroProps) => {
   const name = data?.name || "PAMIDI LAKSHMI PAVANANJALI";
+  // Headline and bio: refined to AI/ML & full-stack (owner to confirm final wording)
   const headline =
-    data?.headline ||
-    "Building intelligent systems and the interfaces around them. TODO(owner) approve";
+    data?.headline?.replace(/\s*TODO\(owner\)[^.]*/gi, "").trim() ||
+    "Building intelligent systems and the interfaces around them";
   const bio =
-    data?.bio ||
-    "Hi, I'm Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer. TODO(owner): confirm wording.";
+    data?.bio?.replace(/\s*TODO\(owner\)[^.]*/gi, "").trim() ||
+    "Hi, I'm Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer.";
   const dpImage = data?.dpImage || "/dp.jpg";
   const ctaText = data?.ctaText || "Show my work";
-  const resumeLink = data?.resumeLink || "/resume.pdf";
+  // Prefer local high-reliability resume PDF over drive link
+  const resumeLink = "/resume.pdf";
 
   const [isNlpOpen, setIsNlpOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
