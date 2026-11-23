@@ -77,14 +77,14 @@ const RecentProjects = ({ projects }: RecentProjectsProps) => {
 
           return (
             <div
-              className="lg:min-h-[35rem] h-[28rem] flex items-center justify-center sm:w-96 w-[85vw]"
+              className="lg:min-h-[35rem] h-[28rem] flex items-center justify-center sm:w-96 w-[88vw] max-w-sm"
               key={item.id}
             >
               <PinContainer
                 title={displayDomain}
                 href={primaryLink}
               >
-                <div className="relative flex items-center justify-center sm:w-96 w-[80vw] overflow-hidden h-[20vh] lg:h-[26vh] mb-6 rounded-2xl">
+                <div className="relative flex items-center justify-center sm:w-96 w-[82vw] max-w-xs sm:max-w-none overflow-hidden h-[20vh] lg:h-[26vh] mb-6 rounded-2xl">
                   <div
                     className="relative w-full h-full overflow-hidden lg:rounded-2xl"
                     style={{ backgroundColor: "#13162D" }}

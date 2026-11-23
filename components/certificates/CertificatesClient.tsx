@@ -342,10 +342,10 @@ export default function CertificatesClient({
 
                 <button
                   onClick={() => setActiveCertificate(null)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   aria-label="Close modal"
                 >
-                  <FaXmark />
+                  <FaXmark className="text-base" />
                 </button>
               </div>
             </div>

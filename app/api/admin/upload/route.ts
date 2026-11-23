@@ -12,13 +12,13 @@ const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
 ]);
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB serverless limit
 
 export async function POST(request: NextRequest) {
   // 1. Authorization check
   const auth = await getAuthenticatedAdmin();
   if (!auth.authenticated) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "Unauthorized access" }, { status: 401 });
   }
 
   try {
@@ -26,24 +26,25 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file") as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "No file uploaded" }, { status: 400 });
     }
 
     // 2. Validate file type
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
       return NextResponse.json(
         {
+          ok: false,
           error: "Invalid file type. Allowed formats: PNG, JPG, WebP, GIF, SVG, and PDF.",
         },
         { status: 400 }
       );
     }
 
-    // 3. Validate file size
+    // 3. Validate file size (4.5MB Vercel serverless request ceiling)
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: "File exceeds 10MB limit." },
-        { status: 400 }
+        { ok: false, error: "File exceeds 4.5MB serverless limit." },
+        { status: 413 }
       );
     }
 
@@ -105,6 +106,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
+      ok: true,
       success: true,
       url: savedUrl,
       name: originalName,
@@ -114,7 +116,7 @@ export async function POST(request: NextRequest) {
     const message = err instanceof Error ? err.message : "File upload failed";
     console.error("Upload error:", err);
     return NextResponse.json(
-      { error: message },
+      { ok: false, error: message },
       { status: 500 }
     );
   }

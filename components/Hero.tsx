@@ -147,11 +147,11 @@ const Hero = ({ data }: HeroProps) => {
         lg:max-w-[60vw] flex flex-col items-center
         justify-center"
         >
-          <BackgroundLines className="flex items-center justify-center w-full flex-col px-4">
+          <BackgroundLines className="flex items-center justify-center w-full flex-col px-3 sm:px-4">
             <img
               src={dpImage}
               alt="Pamidi Lakshmi Pavananjali profile portrait"
-              className="rounded-full w-80 h-80 border-2 border-white-100 mb-5 object-cover"
+              className="rounded-full w-36 h-36 sm:w-52 sm:h-52 md:w-64 md:h-64 border-2 border-white-100 mb-5 object-cover shadow-2xl"
             />
             <h1
               className="uppercase tracking-widest
@@ -160,50 +160,50 @@ const Hero = ({ data }: HeroProps) => {
               {name}
             </h1>
             <TextGenerateEffect
-              className="text-center text-[80px] md:text-5xl lg:text-6xl"
+              className="text-center text-2xl sm:text-4xl md:text-5xl lg:text-6xl"
               words={headline}
             />
             <p
               className="text-center md:tracking-wider
-            mb-4 text-sm md:text-lg lg:text-2xl"
+            mb-4 text-xs sm:text-base md:text-lg lg:text-xl max-w-2xl px-2"
             >
               {bio}
             </p>
 
             {/* "Ask me anything about NLP" Glowing Feature Banner */}
-            <div className="my-5 w-full flex justify-center">
+            <div className="my-5 w-full flex justify-center px-2">
               <button
                 onClick={() => setIsNlpOpen(true)}
-                className="relative inline-flex items-center justify-center p-[2px] rounded-full overflow-hidden group focus:outline-none transition-transform hover:scale-105 active:scale-95 cursor-pointer shadow-[0_0_30px_rgba(203,172,249,0.35)]"
+                className="relative inline-flex items-center justify-center p-[2px] rounded-full overflow-hidden group focus:outline-none transition-transform hover:scale-105 active:scale-95 cursor-pointer shadow-[0_0_30px_rgba(203,172,249,0.35)] w-full sm:w-auto"
                 title="Click to ask Pavananjali anything about Natural Language Processing & AI research"
                 aria-label="Ask me anything about NLP and AI research"
               >
                 <span className="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
 
-                <span className="relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-[#0d102d] via-[#13163e] to-[#0d102d] border border-white/20 backdrop-blur-3xl text-white text-xs sm:text-sm font-semibold tracking-wide">
-                  <span className="relative flex h-3 w-3">
+                <span className="relative inline-flex items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 rounded-full bg-gradient-to-r from-[#0d102d] via-[#13163e] to-[#0d102d] border border-white/20 backdrop-blur-3xl text-white text-xs sm:text-sm font-semibold tracking-wide w-full">
+                  <span className="relative flex h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 bg-emerald-500" />
                   </span>
 
-                  <FaBrain className="text-purple text-base sm:text-lg animate-pulse" />
+                  <FaBrain className="text-purple text-sm sm:text-lg animate-pulse shrink-0" />
 
-                  <span className="bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-transparent font-bold">
+                  <span className="bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-transparent font-bold truncate">
                     Ask me anything about NLP & AI
                   </span>
 
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple/20 text-purple text-[10px] uppercase font-bold border border-purple/30">
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple/20 text-purple text-[10px] uppercase font-bold border border-purple/30 shrink-0">
                     <FaComments className="text-[10px]" /> Discuss
                   </span>
 
-                  <FaArrowRight className="text-xs text-purple group-hover:translate-x-1 transition-transform" />
+                  <FaArrowRight className="text-xs text-purple group-hover:translate-x-1 transition-transform shrink-0" />
                 </span>
               </button>
             </div>
 
             {/* Primary Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-1 flex-wrap">
-              <a href="#projects">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mt-1 flex-wrap w-full max-w-2xl px-2">
+              <a href="#projects" className="w-full sm:w-auto">
                 <MagicButton
                   title={ctaText}
                   icon={<FaLocationArrow />}
@@ -215,6 +215,7 @@ const Hero = ({ data }: HeroProps) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="View Resume PDF"
+                className="w-full sm:w-auto"
               >
                 <MagicButton
                   title="Resume"
@@ -223,7 +224,7 @@ const Hero = ({ data }: HeroProps) => {
                   otherClasses="!bg-[#0c0f24] hover:!bg-[#151c42] border border-purple/40"
                 />
               </a>
-              <a href="/certificates">
+              <a href="/certificates" className="w-full sm:w-auto">
                 <MagicButton
                   title="Certificates"
                   icon={<FaAward className="text-yellow-400 text-lg" />}
@@ -231,7 +232,7 @@ const Hero = ({ data }: HeroProps) => {
                   otherClasses="!bg-[#0c0f24] hover:!bg-[#151c42] border border-purple/30"
                 />
               </a>
-              <a href="/photography">
+              <a href="/photography" className="w-full sm:w-auto">
                 <MagicButton
                   title="Photography"
                   icon={<FaCamera className="text-pink-400 text-lg" />}
@@ -256,24 +257,24 @@ const Hero = ({ data }: HeroProps) => {
             onClick={() => setIsNlpOpen(false)}
           />
 
-          <div className="relative z-10 w-full max-w-2xl bg-[#0c102a] border border-purple/40 rounded-3xl shadow-[0_0_50px_rgba(203,172,249,0.3)] overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="relative z-10 w-full max-w-2xl bg-[#0c102a] border border-purple/40 rounded-3xl shadow-[0_0_50px_rgba(203,172,249,0.3)] overflow-hidden flex flex-col max-h-[88dvh]">
             {/* Header */}
-            <div className="p-6 border-b border-white/10 bg-gradient-to-b from-purple/10 to-transparent flex items-start justify-between">
-              <div className="flex items-start gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-purple/20 border border-purple/40 flex items-center justify-center text-purple text-2xl shadow-[0_0_20px_rgba(203,172,249,0.4)] shrink-0">
+            <div className="p-4 sm:p-6 border-b border-white/10 bg-gradient-to-b from-purple/10 to-transparent flex items-start justify-between">
+              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-purple/20 border border-purple/40 flex items-center justify-center text-purple text-xl sm:text-2xl shadow-[0_0_20px_rgba(203,172,249,0.4)] shrink-0">
                   <FaBrain />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Active & Open for Research Discussions
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                      Active & Open for Discussions
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-1.5">
+                  <h2 className="text-lg sm:text-2xl font-extrabold text-white mt-1.5 truncate">
                     Ask Me Anything About <span className="text-purple">NLP & AI</span>
                   </h2>
-                  <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-lg leading-relaxed">
+                  <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-lg leading-relaxed line-clamp-3 sm:line-clamp-none">
                     Have questions about Transformers, Attention Mechanisms, Motor Imagery EEG classification, or open source? Select a topic starter below or choose a platform to connect:
                   </p>
                 </div>
@@ -281,7 +282,7 @@ const Hero = ({ data }: HeroProps) => {
 
               <button
                 onClick={() => setIsNlpOpen(false)}
-                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-2"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-2"
                 aria-label="Close modal"
               >
                 <FaXmark className="text-base" />
@@ -289,7 +290,7 @@ const Hero = ({ data }: HeroProps) => {
             </div>
 
             {/* Body */}
-            <div className="p-6 overflow-y-auto space-y-4 flex-1">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
               {/* Interactive Topics */}
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-purple mb-2">

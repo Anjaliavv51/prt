@@ -18,8 +18,8 @@ export default function HomeClient({ initialContent }: HomeClientProps) {
   const content = useLivePortfolioContent(initialContent);
 
   return (
-    <main className="relative bg-black-100 flex justify-center items-center flex-col overflow-hidden mx-auto sm:px-10 px-5">
-      <div className="max-w-7xl w-full">
+    <main className="relative bg-black-100 flex justify-center items-center flex-col overflow-hidden min-h-dvh w-full">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FloatingNav
           navItems={content.navItems}
           resumeLink={content.profile.resumeLink || "/resume.pdf"}

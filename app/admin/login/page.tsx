@@ -105,12 +105,12 @@ export default function AdminLoginPage() {
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-sm sm:max-w-md">
         {/* Back to portfolio button */}
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-white-100 hover:text-purple transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-white-100 hover:text-purple transition-colors min-h-[44px]"
           >
             <FaArrowLeft className="text-xs" />
             Back to Public Portfolio
@@ -118,7 +118,7 @@ export default function AdminLoginPage() {
         </div>
 
         {/* Login Card */}
-        <div className="p-8 rounded-2xl bg-black-200 border border-white/[0.1] backdrop-blur-xl shadow-2xl">
+        <div className="p-6 sm:p-8 rounded-2xl bg-black-200 border border-white/[0.1] backdrop-blur-xl shadow-2xl">
           <div className="text-center mb-8">
             <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-purple/10 border border-purple/30 flex items-center justify-center text-purple text-2xl shadow-[0_0_20px_rgba(203,172,249,0.2)]">
               <FaLock />
@@ -154,7 +154,7 @@ export default function AdminLoginPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="plpanjali05"
                   autoComplete="username"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-black-100/80 border border-white/[0.15] text-white placeholder-white-200/50 text-sm focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-colors"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-black-100/80 border border-white/[0.15] text-white placeholder-white-200/50 text-base focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-colors min-h-[44px]"
                 />
               </div>
             </div>
@@ -174,12 +174,12 @@ export default function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   autoComplete="current-password"
-                  className="w-full pl-10 pr-11 py-3 rounded-xl bg-black-100/80 border border-white/[0.15] text-white placeholder-white-200/50 text-sm focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-colors"
+                  className="w-full pl-10 pr-11 py-3 rounded-xl bg-black-100/80 border border-white/[0.15] text-white placeholder-white-200/50 text-base focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-colors min-h-[44px]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-white-200 hover:text-white transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center justify-center text-white-200 hover:text-white transition-colors min-h-[44px] min-w-[44px]"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -190,7 +190,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-6 rounded-xl font-medium text-sm text-black bg-purple hover:bg-purple/90 focus:outline-none focus:ring-2 focus:ring-purple/50 shadow-[0_0_25px_rgba(203,172,249,0.3)] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-6 rounded-xl font-medium text-sm text-black bg-purple hover:bg-purple/90 focus:outline-none focus:ring-2 focus:ring-purple/50 shadow-[0_0_25px_rgba(203,172,249,0.3)] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
             >
               {loading ? (
                 <>

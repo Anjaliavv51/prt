@@ -401,10 +401,10 @@ export default function AdminDashboardClient({
       <div className="max-w-7xl w-full mx-auto px-4 lg:px-8 py-8 flex-1 flex flex-col md:flex-row gap-8">
         {/* Navigation Sidebar Tabs */}
         <aside className="w-full md:w-64 shrink-0">
-          <nav className="space-y-1.5 p-2 rounded-2xl bg-black-200 border border-white/[0.1] backdrop-blur-xl sticky top-20">
+          <nav className="flex md:flex-col overflow-x-auto md:overflow-x-visible space-x-2 md:space-x-0 md:space-y-1.5 p-2 rounded-2xl bg-black-200 border border-white/[0.1] backdrop-blur-xl sticky top-16 md:top-20 z-20">
             <button
               onClick={() => setActiveTab("profile")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "profile"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -416,7 +416,7 @@ export default function AdminDashboardClient({
 
             <button
               onClick={() => setActiveTab("projects")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "projects"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -425,7 +425,7 @@ export default function AdminDashboardClient({
               <FaFolderOpen className="text-base" />
               <span>Projects</span>
               <span
-                className={`ml-auto text-xs px-2 py-0.5 rounded-full ${
+                className={`ml-1.5 md:ml-auto text-xs px-2 py-0.5 rounded-full ${
                   activeTab === "projects"
                     ? "bg-black/20 text-black"
                     : "bg-white/[0.1] text-white-100"
@@ -437,7 +437,7 @@ export default function AdminDashboardClient({
 
             <button
               onClick={() => setActiveTab("experience")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "experience"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -446,7 +446,7 @@ export default function AdminDashboardClient({
               <FaBriefcase className="text-base" />
               <span>Work Experience</span>
               <span
-                className={`ml-auto text-xs px-2 py-0.5 rounded-full ${
+                className={`ml-1.5 md:ml-auto text-xs px-2 py-0.5 rounded-full ${
                   activeTab === "experience"
                     ? "bg-black/20 text-black"
                     : "bg-white/[0.1] text-white-100"
@@ -458,7 +458,7 @@ export default function AdminDashboardClient({
 
             <button
               onClick={() => setActiveTab("certificates")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "certificates"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -467,7 +467,7 @@ export default function AdminDashboardClient({
               <FaAward className="text-base" />
               <span>Certificates</span>
               <span
-                className={`ml-auto text-xs px-2 py-0.5 rounded-full ${
+                className={`ml-1.5 md:ml-auto text-xs px-2 py-0.5 rounded-full ${
                   activeTab === "certificates"
                     ? "bg-black/20 text-black"
                     : "bg-white/[0.1] text-white-100"
@@ -479,7 +479,7 @@ export default function AdminDashboardClient({
 
             <button
               onClick={() => setActiveTab("photography")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "photography"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -488,7 +488,7 @@ export default function AdminDashboardClient({
               <FaCamera className="text-base" />
               <span>Photography</span>
               <span
-                className={`ml-auto text-xs px-2 py-0.5 rounded-full ${
+                className={`ml-1.5 md:ml-auto text-xs px-2 py-0.5 rounded-full ${
                   activeTab === "photography"
                     ? "bg-black/20 text-black"
                     : "bg-white/[0.1] text-white-100"
@@ -500,7 +500,7 @@ export default function AdminDashboardClient({
 
             <button
               onClick={() => setActiveTab("social")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "social"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -512,7 +512,7 @@ export default function AdminDashboardClient({
 
             <button
               onClick={() => setActiveTab("bento")}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+              className={`w-auto md:w-full flex-shrink-0 flex items-center gap-2 md:gap-3 px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
                 activeTab === "bento"
                   ? "bg-purple text-black shadow-[0_0_15px_rgba(203,172,249,0.3)] font-semibold"
                   : "text-white-100 hover:text-white hover:bg-white/[0.05]"
@@ -753,10 +753,10 @@ export default function AdminDashboardClient({
                             setEditingProject(proj);
                             setIsNewProject(false);
                           }}
-                          className="p-1.5 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                           title="Edit Project"
                         >
-                          <FaPenToSquare className="text-xs" />
+                          <FaPenToSquare className="text-sm" />
                         </button>
                         {deleteConfirmId === proj.id ? (
                           <button
@@ -772,7 +772,7 @@ export default function AdminDashboardClient({
                               setDeleteConfirmId(null);
                               handleSave(updated);
                             }}
-                            className="px-2 py-1 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-[10px] font-bold hover:bg-red-500/30 transition-all cursor-pointer"
+                            className="px-3 py-2 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold hover:bg-red-500/30 transition-all cursor-pointer min-h-[44px]"
                             title="Click to confirm delete"
                           >
                             Confirm?
@@ -780,10 +780,10 @@ export default function AdminDashboardClient({
                         ) : (
                           <button
                             onClick={() => setDeleteConfirmId(proj.id)}
-                            className="p-1.5 rounded-lg text-white-100 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                             title="Delete Project"
                           >
-                            <FaTrashCan className="text-xs" />
+                            <FaTrashCan className="text-sm" />
                           </button>
                         )}
                       </div>
@@ -1011,10 +1011,10 @@ export default function AdminDashboardClient({
                             setEditingCertificate(cert);
                             setIsNewCertificate(false);
                           }}
-                          className="p-1.5 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                           title="Edit Certificate"
                         >
-                          <FaPenToSquare className="text-xs" />
+                          <FaPenToSquare className="text-sm" />
                         </button>
                         {deleteConfirmId === cert.id ? (
                           <button
@@ -1030,7 +1030,7 @@ export default function AdminDashboardClient({
                               setDeleteConfirmId(null);
                               handleSave(updated);
                             }}
-                            className="px-2 py-1 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-[10px] font-bold hover:bg-red-500/30 transition-all cursor-pointer"
+                            className="px-3 py-2 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold hover:bg-red-500/30 transition-all cursor-pointer min-h-[44px]"
                             title="Click to confirm delete"
                           >
                             Confirm?
@@ -1038,10 +1038,10 @@ export default function AdminDashboardClient({
                         ) : (
                           <button
                             onClick={() => setDeleteConfirmId(cert.id)}
-                            className="p-1.5 rounded-lg text-white-100 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                             title="Delete Certificate"
                           >
-                            <FaTrashCan className="text-xs" />
+                            <FaTrashCan className="text-sm" />
                           </button>
                         )}
                       </div>
@@ -1158,10 +1158,10 @@ export default function AdminDashboardClient({
                             setEditingPhotograph(photo);
                             setIsNewPhotograph(false);
                           }}
-                          className="p-1.5 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                           title="Edit Photograph"
                         >
-                          <FaPenToSquare className="text-xs" />
+                          <FaPenToSquare className="text-sm" />
                         </button>
                         {deleteConfirmId === photo.id ? (
                           <button
@@ -1177,7 +1177,7 @@ export default function AdminDashboardClient({
                               setDeleteConfirmId(null);
                               handleSave(updated);
                             }}
-                            className="px-2 py-1 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-[10px] font-bold hover:bg-red-500/30 transition-all cursor-pointer"
+                            className="px-3 py-2 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold hover:bg-red-500/30 transition-all cursor-pointer min-h-[44px]"
                             title="Click to confirm delete"
                           >
                             Confirm?
@@ -1185,10 +1185,10 @@ export default function AdminDashboardClient({
                         ) : (
                           <button
                             onClick={() => setDeleteConfirmId(photo.id)}
-                            className="p-1.5 rounded-lg text-white-100 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                             title="Delete Photograph"
                           >
-                            <FaTrashCan className="text-xs" />
+                            <FaTrashCan className="text-sm" />
                           </button>
                         )}
                       </div>
@@ -1324,8 +1324,8 @@ export default function AdminDashboardClient({
 
       {/* Edit / Add Project Modal */}
       {editingProject && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-black-200 border border-white/[0.15] p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-black-200 border border-white/[0.15] p-4 sm:p-6 shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto">
             <h3 className="text-lg font-bold text-white">
               {isNewProject ? "Add New Project" : "Edit Project"}
             </h3>
@@ -1455,8 +1455,8 @@ export default function AdminDashboardClient({
 
       {/* Edit / Add Experience Modal */}
       {editingExperience && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-black-200 border border-white/[0.15] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-black-200 border border-white/[0.15] p-4 sm:p-6 shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto">
             <h3 className="text-lg font-bold text-white">
               {isNewExperience ? "Add Work Experience" : "Edit Experience"}
             </h3>
@@ -1563,8 +1563,8 @@ export default function AdminDashboardClient({
 
       {/* Edit / Add Certificate Modal */}
       {editingCertificate && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-2xl bg-black-200 border border-white/[0.15] p-6 shadow-2xl space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-xl rounded-2xl bg-black-200 border border-white/[0.15] p-4 sm:p-6 shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto">
             <h3 className="text-lg font-bold text-white">
               {isNewCertificate ? "Add Certificate" : "Edit Certificate"}
             </h3>
@@ -1811,8 +1811,8 @@ export default function AdminDashboardClient({
 
       {/* Edit / Add Photograph Modal */}
       {editingPhotograph && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-black-200 border border-white/[0.15] p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-black-200 border border-white/[0.15] p-4 sm:p-6 shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto">
             <h3 className="text-lg font-bold text-white">
               {isNewPhotograph ? "Add New Photograph" : "Edit Photograph"}
             </h3>
