@@ -15,44 +15,68 @@ const Experience = ({ workExperience }: ExperienceProps) => {
       : defaultExperience;
 
   return (
-    <div className="py-20 w-full">
-      <h1 className="heading">
-        My <span className="text-purple">work experience</span>
-      </h1>
-
-      <div className="w-full mt-12 grid lg:grid-cols-4 grid-cols-1 gap-10">
-        {displayExperience.map((card) => (
-          <Button
-            key={card.id}
-            duration={Math.floor(Math.random() * 10000) + 10000}
-            borderRadius="1.75rem"
-            style={{
-              background: "rgb(4,7,29)",
-              backgroundColor:
-                "linear-gradient(90deg, rgba(4,7,29,1) 0%, rgba(12,14,35,1) 100%)",
-              borderRadius: `calc(1.75rem* 0.96)`,
-            }}
-            className="flex-1 text-black dark:text-white border-neutral-200 dark:border-slate-800"
-          >
-            <div className="flex lg:flex-row flex-col lg:items-center p-3 py-6 md:p-5 lg:p-10 gap-2">
-              <img
-                src={card.thumbnail}
-                alt={card.title || "thumbnail"}
-                className="lg:w-32 md:w-20 w-16 object-contain"
-              />
-              <div className="lg:ms-5">
-                <h1 className="text-start text-xl md:text-2xl font-bold">
-                  {card.title}
-                </h1>
-                <p className="text-start text-white-100 mt-3 font-semibold">
-                  {card.desc}
-                </p>
-              </div>
-            </div>
-          </Button>
-        ))}
+    <section className="py-20 w-full" id="experience">
+      <div className="text-center mb-10">
+        <h1 className="heading">
+          Technical & Research <span className="text-purple">Experience</span>
+        </h1>
+        <p className="text-white-200 text-sm md:text-base mt-3 max-w-2xl mx-auto">
+          Machine intelligence research, open-source maintainership, full-stack engineering, and digital media production.
+        </p>
       </div>
-    </div>
+
+      <div className="w-full mt-12 grid lg:grid-cols-2 grid-cols-1 gap-8">
+        {displayExperience.map((card) => {
+          // Parse impact bullets if separated by semicolons, periods, or bullets
+          const rawDesc = card.desc || "";
+          const descParts = rawDesc
+            .split(/(?:;|\n|•)/)
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0);
+
+          return (
+            <Button
+              key={card.id}
+              duration={14000}
+              borderRadius="1.75rem"
+              style={{
+                background: "rgb(4,7,29)",
+                backgroundColor:
+                  "linear-gradient(90deg, rgba(4,7,29,1) 0%, rgba(12,14,35,1) 100%)",
+                borderRadius: `calc(1.75rem * 0.96)`,
+              }}
+              className="flex-1 text-black dark:text-white border-neutral-200 dark:border-slate-800 text-left"
+            >
+              <div className="flex sm:flex-row flex-col sm:items-start p-5 sm:p-7 gap-5 w-full">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0 p-2">
+                  <img
+                    src={card.thumbnail || "/exp1.svg"}
+                    alt={card.title || "Experience Icon"}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-white tracking-wide">
+                    {card.title}
+                  </h2>
+
+                  <ul className="text-neutral-300 mt-3.5 space-y-2 text-xs sm:text-sm">
+                    {descParts.map((bullet, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="text-purple text-base leading-none shrink-0 mt-0.5">
+                          ▹
+                        </span>
+                        <span className="leading-relaxed">{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Button>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 

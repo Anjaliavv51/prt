@@ -19,6 +19,7 @@ import {
   FaXmark,
   FaArrowRight,
   FaArrowUpRightFromSquare,
+  FaFilePdf,
 } from "react-icons/fa6";
 import { BackgroundLines } from "./ui/background-lines";
 import { ProfileData } from "@/lib/portfolio-data";
@@ -30,14 +31,17 @@ interface HeroProps {
 const Hero = ({ data }: HeroProps) => {
   const name = data?.name || "PAMIDI LAKSHMI PAVANANJALI";
   const headline =
-    data?.headline || "Building intelligent systems and the interfaces around them. TODO(owner) approve";
+    data?.headline ||
+    "Building intelligent systems and the interfaces around them. TODO(owner) approve";
   const bio =
     data?.bio ||
     "Hi, I'm Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer. TODO(owner): confirm wording.";
   const dpImage = data?.dpImage || "/dp.jpg";
   const ctaText = data?.ctaText || "Show my work";
+  const resumeLink = data?.resumeLink || "/resume.pdf";
 
   const [isNlpOpen, setIsNlpOpen] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
 
   // Close modal on Escape
   useEffect(() => {
@@ -50,27 +54,38 @@ const Hero = ({ data }: HeroProps) => {
 
   const socialLinks = [
     {
-      name: "Instagram",
-      handle: "@nameits.any",
-      desc: "DM on Instagram for Video Editing, Photography & Creative Inquiries",
-      url: "https://www.instagram.com/nameits.any",
-      icon: <FaInstagram className="text-xl text-pink-400" />,
-      badge: "DM Here",
-      color: "hover:border-pink-500/50 hover:bg-pink-500/10",
-    },
-    {
       name: "LinkedIn",
       handle: "Lakshmi Pavananjali Pamidi",
-      desc: "Professional research & technical discussions",
+      desc: "Professional research, AI/ML engineering & technical discussions",
       url: "https://www.linkedin.com/in/lakshmi-pavananjali-pamidi-766760296",
       icon: <FaLinkedin className="text-xl text-blue-400" />,
       badge: "Connect",
       color: "hover:border-blue-500/50 hover:bg-blue-500/10",
     },
     {
+      name: "Direct Email",
+      handle: "plpanjali05@gmail.com",
+      desc: "Paper citations, research collaborations & project inquiries",
+      url: selectedTopic
+        ? `mailto:plpanjali05@gmail.com?subject=Question%20about%20${encodeURIComponent(selectedTopic)}&body=Hi%20Pavananjali,%0A%0AI%20would%20love%20to%20discuss%20${encodeURIComponent(selectedTopic)}%20with%20you:%0A%0A`
+        : "mailto:plpanjali05@gmail.com?subject=Question%20about%20NLP%20%26%20AI%20Research&body=Hi%20Pavananjali,%0A%0AI%20saw%20your%20portfolio%20and%20would%20love%20to%20ask%20you%20about:%0A%0A",
+      icon: <FaEnvelope className="text-xl text-purple" />,
+      badge: "Send Email",
+      color: "hover:border-purple/50 hover:bg-purple/10",
+    },
+    {
+      name: "Instagram",
+      handle: "@nameits.any",
+      desc: "Video editing, photography & creative inquiries",
+      url: "https://www.instagram.com/nameits.any",
+      icon: <FaInstagram className="text-xl text-pink-400" />,
+      badge: "DM Here",
+      color: "hover:border-pink-500/50 hover:bg-pink-500/10",
+    },
+    {
       name: "Twitter / X",
       handle: "@Pavananjal75042",
-      desc: "AI research trends, tweets & thoughts",
+      desc: "AI research trends, model updates & tech discussions",
       url: "https://x.com/Pavananjal75042",
       icon: <FaXTwitter className="text-xl text-white" />,
       badge: "Follow",
@@ -79,21 +94,23 @@ const Hero = ({ data }: HeroProps) => {
     {
       name: "Discord",
       handle: "Anjaliavv51",
-      desc: "Real-time discussions & community chat",
+      desc: "Real-time tech discussions & community chat",
       url: "https://discordapp.com/users/1179655863926013972",
       icon: <FaDiscord className="text-xl text-indigo-400" />,
       badge: "Chat",
       color: "hover:border-indigo-500/50 hover:bg-indigo-500/10",
     },
-    {
-      name: "Direct Email",
-      handle: "plpanjali05@gmail.com",
-      desc: "Detailed inquiries, paper citations & collaborations",
-      url: "mailto:plpanjali05@gmail.com?subject=Question%20about%20NLP%20%26%20AI&body=Hi%20Pavananjali,%0A%0AI%20saw%20your%20portfolio%20and%20would%20love%20to%20ask%20you%20about%20NLP:%0A%0A",
-      icon: <FaEnvelope className="text-xl text-purple" />,
-      badge: "Email",
-      color: "hover:border-purple/50 hover:bg-purple/10",
-    },
+  ];
+
+  const nlpTopics = [
+    "Attention is All You Need",
+    "Transformer Encoder-Decoder",
+    "Multi-Head Self-Attention",
+    "BERT & LLM Fine-Tuning",
+    "EEG Cross-Frequency Graph Networks",
+    "Motor Imagery Decoding (CDHAT-Net)",
+    "Heart Disease Prediction Models",
+    "GSSoC Open Source Collaboration",
   ];
 
   return (
@@ -131,7 +148,7 @@ const Hero = ({ data }: HeroProps) => {
           <BackgroundLines className="flex items-center justify-center w-full flex-col px-4">
             <img
               src={dpImage}
-              alt="profile-pic"
+              alt="Pamidi Lakshmi Pavananjali profile portrait"
               className="rounded-full w-80 h-80 border-2 border-white-100 mb-5 object-cover"
             />
             <h1
@@ -151,19 +168,17 @@ const Hero = ({ data }: HeroProps) => {
               {bio}
             </p>
 
-            {/* "Ask anything about NLP" Attractive Glowing Feature Banner */}
+            {/* "Ask me anything about NLP" Glowing Feature Banner */}
             <div className="my-5 w-full flex justify-center">
               <button
                 onClick={() => setIsNlpOpen(true)}
                 className="relative inline-flex items-center justify-center p-[2px] rounded-full overflow-hidden group focus:outline-none transition-transform hover:scale-105 active:scale-95 cursor-pointer shadow-[0_0_30px_rgba(203,172,249,0.35)]"
-                title="Click to ask Pavananjali anything about Natural Language Processing & AI"
+                title="Click to ask Pavananjali anything about Natural Language Processing & AI research"
+                aria-label="Ask me anything about NLP and AI research"
               >
-                {/* Animated Rotating Gradient Border */}
                 <span className="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
 
-                {/* Inner Pill Content */}
                 <span className="relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-[#0d102d] via-[#13163e] to-[#0d102d] border border-white/20 backdrop-blur-3xl text-white text-xs sm:text-sm font-semibold tracking-wide">
-                  {/* Glowing Brain Icon with Ping */}
                   <span className="relative flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
@@ -172,11 +187,11 @@ const Hero = ({ data }: HeroProps) => {
                   <FaBrain className="text-purple text-base sm:text-lg animate-pulse" />
 
                   <span className="bg-gradient-to-r from-purple-200 via-pink-200 to-cyan-200 bg-clip-text text-transparent font-bold">
-                    Ask me anything about NLP
+                    Ask me anything about NLP & AI
                   </span>
 
                   <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple/20 text-purple text-[10px] uppercase font-bold border border-purple/30">
-                    <FaComments className="text-[10px]" /> Click
+                    <FaComments className="text-[10px]" /> Discuss
                   </span>
 
                   <FaArrowRight className="text-xs text-purple group-hover:translate-x-1 transition-transform" />
@@ -184,18 +199,31 @@ const Hero = ({ data }: HeroProps) => {
               </button>
             </div>
 
-            {/* Existing Primary CTA Buttons */}
+            {/* Primary Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-1 flex-wrap">
-              <a href="#about">
+              <a href="#projects">
                 <MagicButton
                   title={ctaText}
                   icon={<FaLocationArrow />}
                   position={"right"}
                 />
               </a>
+              <a
+                href={resumeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View Resume PDF"
+              >
+                <MagicButton
+                  title="Resume"
+                  icon={<FaFilePdf className="text-purple text-lg" />}
+                  position={"left"}
+                  otherClasses="!bg-[#0c0f24] hover:!bg-[#151c42] border border-purple/40"
+                />
+              </a>
               <a href="/certificates">
                 <MagicButton
-                  title="View Certificates"
+                  title="Certificates"
                   icon={<FaAward className="text-yellow-400 text-lg" />}
                   position={"left"}
                   otherClasses="!bg-[#0c0f24] hover:!bg-[#151c42] border border-purple/30"
@@ -214,14 +242,13 @@ const Hero = ({ data }: HeroProps) => {
         </div>
       </div>
 
-      {/* "Ask Anything About NLP" Interactive Social Modal */}
+      {/* Interactive NLP Discussion Modal */}
       {isNlpOpen && (
         <div
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 sm:p-6"
         >
-          {/* Backdrop dismiss */}
           <div
             className="absolute inset-0 cursor-pointer"
             onClick={() => setIsNlpOpen(false)}
@@ -238,16 +265,14 @@ const Hero = ({ data }: HeroProps) => {
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Active & Open for Discussions
+                      Active & Open for Research Discussions
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-1.5">
-                    Ask Me Anything About <span className="text-purple">NLP</span>
+                    Ask Me Anything About <span className="text-purple">NLP & AI</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-lg leading-relaxed">
-                    Have questions about Natural Language Processing, Transformers,
-                    EEG Motor Imagery, Heart Disease ML models, or open-source? Pick
-                    your favorite platform to reach out:
+                    Have questions about Transformers, Attention Mechanisms, Motor Imagery EEG classification, or open source? Select a topic starter below or choose a platform to connect:
                   </p>
                 </div>
               </div>
@@ -261,78 +286,79 @@ const Hero = ({ data }: HeroProps) => {
               </button>
             </div>
 
-            {/* Social Channels List */}
-            <div className="p-6 overflow-y-auto space-y-3 flex-1">
-              {socialLinks.map((soc) => (
-                <a
-                  key={soc.name}
-                  href={soc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-black-200/80 border border-white/10 ${soc.color} transition-all duration-200 group cursor-pointer`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                      {soc.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white group-hover:text-purple transition-colors">
-                          {soc.name}
-                        </span>
-                        <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-white/[0.08] text-neutral-300 border border-white/10">
-                          {soc.handle}
-                        </span>
-                      </div>
-                      <p className="text-xs text-neutral-400 truncate mt-0.5">
-                        {soc.desc}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 ml-3">
-                    <span className="text-xs font-semibold text-purple hidden sm:inline">
-                      {soc.badge}
-                    </span>
-                    <FaArrowUpRightFromSquare className="text-xs text-neutral-400 group-hover:text-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                  </div>
-                </a>
-              ))}
-
-              {/* Sample NLP Topic Starters */}
-              <div className="pt-4 border-t border-white/10">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
-                  Sample Topics to Ask About:
+            {/* Body */}
+            <div className="p-6 overflow-y-auto space-y-4 flex-1">
+              {/* Interactive Topics */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-purple mb-2">
+                  Click a Topic Starter to Prefill Message:
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    "Attention is All You Need",
-                    "Encoder-Decoder",
-                    "GPT",
-                    "BERT",
-                    "LSTM",
-                    "RNN",
-                    "GRU",
-                    "Transformer Attention Mechanisms",
-                    "EEG Cross-Frequency Graph Networks",
-                    "Heart Disease Machine Learning",
-                    "GSSoC Open Source Contributions",
-                    "Fine-Tuning LLMs & Prompt Engineering",
-                  ].map((topic) => (
-                    <span
-                      key={topic}
-                      className="text-xs px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-neutral-300 hover:text-white hover:border-purple/40 hover:bg-purple/10 transition-colors"
-                    >
-                      {topic}
-                    </span>
-                  ))}
+                  {nlpTopics.map((topic) => {
+                    const isSelected = selectedTopic === topic;
+                    return (
+                      <button
+                        key={topic}
+                        onClick={() => setSelectedTopic(isSelected ? null : topic)}
+                        className={`text-xs px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-purple text-black font-semibold border-purple shadow-[0_0_15px_rgba(203,172,249,0.4)]"
+                            : "bg-white/[0.04] border-white/[0.08] text-neutral-300 hover:text-white hover:border-purple/40 hover:bg-purple/10"
+                        }`}
+                      >
+                        {topic} {isSelected && "✓"}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
+
+              {/* Channels List */}
+              <div className="space-y-3 pt-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+                  Direct Contact Channels:
+                </p>
+                {socialLinks.map((soc) => (
+                  <a
+                    key={soc.name}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-black-200/80 border border-white/10 ${soc.color} transition-all duration-200 group cursor-pointer`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                        {soc.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-white group-hover:text-purple transition-colors">
+                            {soc.name}
+                          </span>
+                          <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-white/[0.08] text-neutral-300 border border-white/10">
+                            {soc.handle}
+                          </span>
+                        </div>
+                        <p className="text-xs text-neutral-400 truncate mt-0.5">
+                          {soc.desc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 ml-3">
+                      <span className="text-xs font-semibold text-purple hidden sm:inline">
+                        {soc.badge}
+                      </span>
+                      <FaArrowUpRightFromSquare className="text-xs text-neutral-400 group-hover:text-purple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </div>
+                  </a>
+                ))}
               </div>
             </div>
 
             {/* Footer */}
             <div className="px-6 py-3.5 bg-black/40 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400">
-              <span>Typically replies within a few hours</span>
+              <span>Direct academic & industry inquiries</span>
               <button
                 onClick={() => setIsNlpOpen(false)}
                 className="text-purple hover:underline font-medium cursor-pointer"

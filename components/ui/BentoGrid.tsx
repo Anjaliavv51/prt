@@ -2,18 +2,9 @@
 "use client";
 import { useState } from "react";
 import { IoCopyOutline } from "react-icons/io5";
-
-// Also install this npm i --save-dev @types/react-lottie
-
-
 import { cn } from "@/lib/utils";
-
 import { BackgroundGradientAnimation } from "./Gradientbg";
-//import { GridGlobe } from "@/components/ui/GridGlobe";
 import MagicButton from "@/components/MagicButton";
-import { SparklesCore } from "@/components/ui/Sparkles";
-import LitupButton from "@/components/ui/LitupButton";
-
 
 export const BentoGrid = ({
   className,
@@ -25,7 +16,6 @@ export const BentoGrid = ({
   return (
     <div
       className={cn(
-        // change gap-4 to gap-8, change grid-cols-3 to grid-cols-5, remove md:auto-rows-[18rem], add responsive code
         "grid grid-cols-1 md:grid-cols-6 lg:grid-cols-5 md:grid-row-7 gap-4 lg:gap-8 mx-auto",
         className
       )}
@@ -44,7 +34,6 @@ export const BentoGridItem = ({
   imgClassName,
   titleClassName,
   spareImg,
-  resumeLink,
 }: {
   className?: string;
   id: number;
@@ -58,127 +47,159 @@ export const BentoGridItem = ({
 }) => {
   const [copied, setCopied] = useState(false);
 
-
-
   const handleCopy = () => {
     const text = "plpanjali05@gmail.com";
     navigator.clipboard.writeText(text);
     setCopied(true);
+    setTimeout(() => setCopied(false), 3000);
+  };
+
+  const techStack = {
+    languages: ["Python", "TypeScript", "JavaScript", "Java", "C/C++", "SQL"],
+    aiml: ["PyTorch", "TensorFlow", "Scikit-Learn", "Transformers", "Hugging Face", "OpenCV"],
+    web: ["Next.js", "React", "Tailwind CSS", "Node.js", "Three.js"],
+    tools: ["Git & GitHub", "Docker", "Linux", "Vercel", "GCP"],
   };
 
   return (
-    <>
-      <div
-        className={cn(
-          // remove p-4 rounded-3xl dark:bg-black dark:border-white/[0.2] bg-white  border border-transparent, add border border-white/[0.1] overflow-hidden relative
-          "row-span-1 relative overflow-hidden rounded-3xl border border-white/[0.1] group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none justify-between flex flex-col space-y-4",
-          className
+    <div
+      className={cn(
+        "row-span-1 relative overflow-hidden rounded-3xl border border-white/[0.1] group/bento hover:shadow-xl transition duration-200 shadow-input dark:shadow-none justify-between flex flex-col space-y-4",
+        className
+      )}
+      style={{
+        background: "rgb(4,7,29)",
+        backgroundColor:
+          "linear-gradient(90deg, rgba(4,7,29,1) 0%, rgba(12,14,35,1) 100%)",
+      }}
+    >
+      <div className={`${id === 6 && "flex justify-center"} h-full`}>
+        <div className="w-full h-full absolute">
+          {img && (
+            <img
+              src={img}
+              alt="bento background"
+              className={cn(imgClassName, "object-cover object-center")}
+            />
+          )}
+        </div>
+        <div
+          className={`absolute right-0 -bottom-5 ${
+            id === 5 && "w-full opacity-80"
+          } `}
+        >
+          {spareImg && (
+            <img
+              src={spareImg}
+              alt="bento decoration"
+              className="object-cover object-center w-full h-full"
+            />
+          )}
+        </div>
+        {id === 6 && (
+          <BackgroundGradientAnimation>
+            <div className="absolute z-50 inset-0 flex items-center justify-center text-white font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl"></div>
+          </BackgroundGradientAnimation>
         )}
-        style={{
-          //   add these two
-          //   you can generate the color from here https://cssgradient.io/
-          background: "rgb(4,7,29)",
-          backgroundColor:
-            "linear-gradient(90deg, rgba(4,7,29,1) 0%, rgba(12,14,35,1) 100%)",
-        }}
-      >
-        {/* add img divs */}
-        <div className={`${id === 6 && "flex justify-center"} h-full`}>
-          <div className="w-full h-full absolute">
-            {img && (
-              <img
-                src={img}
-                alt={img}
-                className={cn(imgClassName, "object-cover object-center ")}
-              />
-            )}
+
+        <div
+          className={cn(
+            titleClassName,
+            "group-hover/bento:translate-x-2 transition duration-200 relative md:h-full min-h-40 flex flex-col px-5 p-5 lg:p-8"
+          )}
+        >
+          <div className="font-sans font-extralight md:max-w-40 md:text-xs lg:text-sm text-xs text-[#C1C2D3] z-10">
+            {description}
           </div>
+
           <div
-            className={`absolute right-0 -bottom-5 ${
-              id === 5 && "w-full opacity-80"
-            } `}
+            className={`font-sans text-lg lg:text-2xl max-w-96 font-bold z-10 text-white`}
           >
-            {spareImg && (
-              <>
-                <img
-                  src={spareImg}
-                  alt={spareImg}
-                  //   width={220}
-                  className="object-cover object-center w-full h-full"
-                />
-              </>
-            )}
+            {title}
           </div>
-          {id === 6 && (
-            // add background animation , remove the p tag
-            <BackgroundGradientAnimation>
-              <div className="absolute z-50 inset-0 flex items-center justify-center text-white font-bold px-4 pointer-events-none text-3xl text-center md:text-4xl lg:text-7xl"></div>
-            </BackgroundGradientAnimation>
+
+          {/* Item 3: Categorized Tech Stack with visible accessible text labels */}
+          {id === 3 && (
+            <div className="z-10 mt-3 flex flex-col gap-2.5">
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-purple">
+                  Languages
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {techStack.languages.map((item) => (
+                    <span
+                      key={item}
+                      className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.08] text-neutral-200 border border-white/10"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-pink-400">
+                  ML / AI
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {techStack.aiml.map((item) => (
+                    <span
+                      key={item}
+                      className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-pink-500/10 text-pink-200 border border-pink-500/20"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                  Web & Frameworks
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {techStack.web.map((item) => (
+                    <span
+                      key={item}
+                      className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-200 border border-cyan-500/20"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  Tools & Platforms
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {techStack.tools.map((item) => (
+                    <span
+                      key={item}
+                      className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/20"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
 
-          <div
-            className={cn(
-              titleClassName,
-              "group-hover/bento:translate-x-2 transition duration-200 relative md:h-full min-h-40 flex flex-col px-5 p-5 lg:p-10"
-            )}
-          >
-            {/* change the order of the title and des, font-extralight, remove text-xs text-neutral-600 dark:text-neutral-300 , change the text-color */}
-            <div className="font-sans font-extralight md:max-w-32 md:text-xs lg:text-base text-sm text-[#C1C2D3] z-10">
-              {description}
+          {id === 6 && (
+            <div className="mt-5 relative">
+              <MagicButton
+                title={copied ? "Email is Copied!" : "Copy my email address"}
+                icon={<IoCopyOutline />}
+                position="left"
+                handleClick={handleCopy}
+                otherClasses="!bg-[#161A31]"
+              />
             </div>
-
-            <div
-              className={`font-sans text-lg lg:text-3xl max-w-96 font-bold z-10`}
-            >
-              {title}
-            </div>
-
-            {/*id === 2 && <GlobeDemo />*/}
-            {/*{id === 2 && <GridGlobe />}*/}
-            
-            {id === 3 && (
-              <>
-                <SparklesCore
-                  id="tsparticlesfullpage"
-                  background="transparent"
-                  minSize={0.6}
-                  maxSize={1.4}
-                  particleDensity={100}
-                  className="w-full h-full"
-                  particleColor="#FFFFFF"
-                />
-                <a
-                  href={resumeLink || "https://drive.google.com/file/d/1zY5hGuvC-44b8hQJEn3KXADNNnXyZtI2/view?usp=sharing"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <div className="z-10">
-                    <LitupButton name="View Resume" />
-                  </div>
-                </a>
-              </>
-            )}
-            {id === 6 && (
-              <div className="mt-5 relative">
-                <div
-                  className={`absolute -bottom-5 right-0 ${
-                    copied ? "block" : "block"
-                  }`}
-                >
-                </div>
-
-                <MagicButton
-                  title={copied ? "Email is Copied!" : "Copy my email address"}
-                  icon={<IoCopyOutline />}
-                  position="left"
-                  handleClick={handleCopy}
-                  otherClasses="!bg-[#161A31]"
-                />
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
-    </>
+    </div>
   );
 };

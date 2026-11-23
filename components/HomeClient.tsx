@@ -4,6 +4,7 @@ import Hero from "@/components/Hero";
 import { FloatingNav } from "@/components/ui/floating-navbar";
 import BentoGrid from "@/components/Grid";
 import RecentProjects from "@/components/RecentProjects";
+import ResearchSection from "@/components/ResearchSection";
 import Experience from "@/components/Experience";
 import Footer from "@/components/Footer";
 import { PortfolioContent } from "@/lib/portfolio-data";
@@ -21,14 +22,15 @@ export default function HomeClient({ initialContent }: HomeClientProps) {
       <div className="max-w-7xl w-full">
         <FloatingNav
           navItems={content.navItems}
-          resumeLink={content.profile.resumeLink}
+          resumeLink={content.profile.resumeLink || "/resume.pdf"}
         />
         <Hero data={content.profile} />
         <BentoGrid
           gridItems={content.gridItems}
-          resumeLink={content.profile.resumeLink}
+          resumeLink={content.profile.resumeLink || "/resume.pdf"}
         />
         <RecentProjects projects={content.projects} />
+        <ResearchSection />
         <Experience workExperience={content.workExperience} />
         <Footer
           email={content.profile.email}

@@ -49,6 +49,7 @@ data/admin-auth.json
 # Secure Document Vault & Private Documents (Admin-Only, Never in Public Git)
 vault/
 *.pdf
+!public/resume.pdf
 private/
 *.secret
 
