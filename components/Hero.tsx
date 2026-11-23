@@ -30,10 +30,10 @@ interface HeroProps {
 const Hero = ({ data }: HeroProps) => {
   const name = data?.name || "PAMIDI LAKSHMI PAVANANJALI";
   const headline =
-    data?.headline || "Transforming Concepts into Seamless User Experiences";
+    data?.headline || "Building intelligent systems and the interfaces around them. TODO(owner) approve";
   const bio =
     data?.bio ||
-    "Hi, I'm Pavananjali, a Web Developer, Open Source, AIML and Robotics Enthusiast.";
+    "Hi, I'm Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer. TODO(owner): confirm wording.";
   const dpImage = data?.dpImage || "/dp.jpg";
   const ctaText = data?.ctaText || "Show my work";
 
