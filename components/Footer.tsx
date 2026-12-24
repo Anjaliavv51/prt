@@ -30,7 +30,7 @@ const Footer = ({ email, socialMedia }: FooterProps) => {
           Interested in collaborating on <span className="text-purple">AI research</span>, open source, or software development?
         </h1>
         <p className="text-white-200 md:mt-10 my-5 text-center max-w-xl">
-          Reach out to discuss research publications, engineering opportunities, or creative collaborations. TODO(owner): confirm preferred CTA.
+          Reach out to discuss AI research, engineering opportunities, or creative collaborations.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <a href={`mailto:${displayEmail}`}>
