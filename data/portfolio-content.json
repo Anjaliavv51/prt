@@ -259,6 +259,20 @@
   ],
   "certificates": [
     {
+      "id": 5,
+      "title": "Fueling Data Intelligence in Modern DataOps",
+      "subtitle": "Gold Certification · 94% Assessment Score",
+      "category": "Professional Certification",
+      "issuer": "FutureSkills Prime · nasscom",
+      "issueDate": "12 December 2026",
+      "credentialId": "FSP/2026/12/10579769",
+      "image": "/certificates/futureskills-dataops-2026-p1.webp",
+      "additionalImages": [
+        "/certificates/futureskills-dataops-2026-p2.webp"
+      ],
+      "description": "Successfully cleared the Fueling Data Intelligence in Modern DataOps assessment with a Gold result and a score of 94 out of 100, aligned to IT-ITeS Sector Skills Council nasscom competency standards."
+    },
+    {
       "id": 1,
       "title": "4th International Conference on Advanced Communications and Machine Intelligence (MICA 2025)",
       "subtitle": "Conference Presentation Certificate",
