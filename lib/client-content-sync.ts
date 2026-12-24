@@ -83,10 +83,8 @@ export function setStoredPortfolioContent(content: PortfolioContent): void {
   if (typeof window === "undefined") return;
 
   try {
-    const toStore: PortfolioContent = {
-      ...content,
-      updatedAt: new Date().toISOString(),
-    };
+    // Preserve the revision returned by the durable server save.
+    const toStore: PortfolioContent = content;
 
     localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(toStore));
 

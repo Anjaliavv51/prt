@@ -5,54 +5,31 @@ import React from "react";
 import Link from "next/link";
 import { FaAward, FaBookOpen, FaArrowRight, FaFilePdf } from "react-icons/fa6";
 
-const researchPapers = [
-  {
-    id: 1,
-    conference: "MICA 2025 · ICFAI University Tripura",
-    title: "4th International Conference on Advanced Communications and Machine Intelligence",
-    status: "Oral Presentation Certificate",
-    paperTitle: "A Comprehensive Analysis of Heart Disease Prediction Using Machine Learning Approaches",
-    date: "22–24 December 2025",
-    credentialId: "Paper ID: 56",
-    issuer: "ICFAI University Tripura · MICA 2025",
-    image: "/certificates/mica-2025-springer.png",
-    pdfUrl: "/api/admin/documents/mica-2025-springer.pdf",
-    description:
-      "Presented research comparing machine learning approaches to heart disease prediction.",
-    tags: ["Machine Learning", "Heart Disease Prediction", "Oral Presentation"],
-  },
-  {
-    id: 2,
-    conference: "ICDMB 2026 · MANIT Bhopal & ANRF",
-    title: "International Conference on Advanced Design, Materials, and Biomedical Engineering",
-    status: "Oral Presentation Certificate",
-    paperTitle: "DCFG-Net: A Dynamic Cross-Frequency Graph Network for Interpretable EEG Motor Imagery Classification",
-    date: "8–9 October 2026",
-    credentialId: "Paper ID: 150",
-    issuer: "MANIT Bhopal & Anusandhan National Research Foundation (ANRF)",
-    image: "/certificates/icdmb-2026-manit.png",
-    pdfUrl: "/api/admin/documents/icdmb-2026-manit.pdf",
-    description:
-      "Presented DCFG-Net research on interpretable EEG motor imagery classification at the ANRF-sponsored conference at MANIT Bhopal.",
-    tags: ["ANRF Sponsored", "MANIT Bhopal", "Data Science", "Machine Learning"],
-  },
-  {
-    id: 3,
-    conference: "Research Project · Brain-Computer Interfaces",
-    title: "CDHAT-Net: Motor Imagery EEG Classification",
-    status: "Current Research & Architecture",
-    paperTitle: "CDHAT-Net: Motor Imagery EEG Classification",
-    date: "2024 – Present",
-    credentialId: "BCI-MI-2025",
-    issuer: "Academic Research",
-    image: "/project-previews/cdhat-brain-eeg.webp",
-    description:
-      "Deep learning research on motor imagery EEG classification using attention-based graph modeling for brain–computer interfaces.",
-    tags: ["Brain-Computer Interface", "EEG Decoding", "Graph Neural Networks", "Attention Mechanisms"],
-  },
-];
+import type { CertificateItem, ProjectItem } from "@/lib/portfolio-data";
 
-export default function ResearchSection() {
+export default function ResearchSection({certificates,projects}:{certificates:CertificateItem[];projects:ProjectItem[]}) {
+  const researchPapers = [
+    ...certificates.filter(c=>c.category==="Research Conference").map(c=>({
+      id:`certificate-${c.id}`,
+      conference:c.title.match(/\(([A-Z][A-Z0-9]+\s+20\d\d)\)/)?.[1] || c.issuer || "Research Conference",
+      title:c.title,
+      status:"Research Conference Certificate",
+      paperTitle:c.paperTitle || "",
+      date:c.issueDate,
+      credentialId:c.credentialId || "",
+      image:c.image,
+      pdfUrl:c.pdfUrl || "",
+      description:c.description || "",
+      tags:["Research",c.issuer].filter(Boolean),
+      isCertificate:true
+    })),
+    ...projects.filter(p=>p.showInResearch).map(p=>({
+      id:`research-${p.id}`, conference:"Research Project", title:p.title,
+      status:"Current Research & Architecture",paperTitle:p.title,date:"",credentialId:"",
+      image:p.image || p.img, pdfUrl:"", description:p.summary || p.des,
+      tags:p.tags || [], isCertificate:false
+    })),
+  ];
   return (
     <section className="py-20 w-full" id="research">
       <div className="flex flex-col items-center text-center mb-12">
@@ -110,14 +87,14 @@ export default function ResearchSection() {
               {item.title}
             </h2>
 
-            <div className="mt-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+            {item.paperTitle && <div className="mt-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05]">
               <p className="text-[11px] text-neutral-400 font-medium uppercase tracking-wider">
                 Paper Title:
               </p>
               <p className="text-xs text-purple-200/90 font-medium italic mt-0.5">
                 &ldquo;{item.paperTitle}&rdquo;
               </p>
-            </div>
+            </div>}
 
             <p className="text-xs text-neutral-300 mt-3 leading-relaxed flex-1">
               {item.description}
@@ -136,7 +113,7 @@ export default function ResearchSection() {
             </div>
 
             {/* Actions */}
-            {item.pdfUrl && (
+            {item.isCertificate && (
               <div className="mt-4 pt-3 flex items-center justify-between">
                 <Link
                   href="/certificates"

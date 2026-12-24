@@ -40,7 +40,7 @@ const Hero = ({ data }: HeroProps) => {
   const dpImage = data?.dpImage || "/dp.jpg";
   const ctaText = data?.ctaText || "Show my work";
   // Prefer local high-reliability resume PDF over drive link
-  const resumeLink = "/resume.pdf";
+  const resumeLink = data?.resumeLink || "/resume.pdf";
 
   const [isNlpOpen, setIsNlpOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);

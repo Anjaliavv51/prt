@@ -12,7 +12,6 @@ import {
 import {
   getStoredPortfolioContent,
   setStoredPortfolioContent,
-  mergePortfolioContent,
 } from "@/lib/client-content-sync";
 import {
   FaArrowUpRightFromSquare,
@@ -39,13 +38,16 @@ import {
 interface AdminDashboardClientProps {
   initialContent: PortfolioContent;
   username: string;
+  persistentStorageReady: boolean;
 }
 
 export default function AdminDashboardClient({
   initialContent,
   username,
+  persistentStorageReady,
 }: AdminDashboardClientProps) {
   const [saving, setSaving] = useState(false);
+  const saveLock = useRef(false);
   const [content, setContent] = useState<PortfolioContent>(() =>
     getStoredPortfolioContent(initialContent)
   );
@@ -70,6 +72,8 @@ export default function AdminDashboardClient({
     text: string;
   } | null>(null);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const [importProgress,setImportProgress] = useState("");
+  const [importWarnings,setImportWarnings] = useState<string[]>([]);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | number | null>(null);
 
   useEffect(() => {
@@ -123,10 +127,15 @@ export default function AdminDashboardClient({
     const toSave = updatedContent || content;
     if (!toSave) return;
 
-    // Immediately persist client-side so updates are reflected immediately across all tabs
-    setStoredPortfolioContent(toSave);
+    // Do not broadcast or claim success until the server has saved the draft durably.
     setContent(toSave);
+    if (!persistentStorageReady) {
+      setStatusMessage({type:"error",text:"Connect a private Vercel Blob store and redeploy before publishing. Your current edits remain a draft."});
+      return;
+    }
 
+    if (saveLock.current) return;
+    saveLock.current = true;
     setSaving(true);
     setStatusMessage(null);
 
@@ -142,9 +151,9 @@ export default function AdminDashboardClient({
         throw new Error(data.error || "Save operation failed");
       }
 
-      const merged = mergePortfolioContent(data.content || content, toSave);
-      setContent(merged);
-      setStoredPortfolioContent(merged);
+      if (!data.content) throw new Error("The server did not confirm a saved revision.");
+      setContent(data.content);
+      setStoredPortfolioContent(data.content);
       setStatusMessage({
         type: "success",
         text: "Portfolio updated successfully! Changes are now live across your entire website.",
@@ -161,6 +170,7 @@ export default function AdminDashboardClient({
         text: msg,
       });
     } finally {
+      saveLock.current = false;
       setSaving(false);
     }
   }
@@ -227,7 +237,39 @@ export default function AdminDashboardClient({
     if (!rawFile || !uploadTarget || !content) return;
 
     setUploadingField(uploadTarget.type);
+    setStatusMessage(null);
     try {
+      if (!persistentStorageReady) throw new Error("Connect a private Vercel Blob store before uploading files.");
+      const upload = async (file: File) => {
+        const body = new FormData();
+        body.append("file",file);
+        const res = await fetch("/api/admin/upload",{method:"POST",body});
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error(data.error || "Failed to upload file.");
+        return data.url as string;
+      };
+
+      if (uploadTarget.type === "certificate-pdf") {
+        if (rawFile.type !== "application/pdf") throw new Error("Select a PDF certificate.");
+        setImportWarnings([]);
+        setImportProgress("Preparing the PDF…");
+        const {prepareCertificate} = await import("@/lib/certificate-import");
+        const draft = await prepareCertificate(rawFile,setImportProgress);
+        setImportProgress("Saving the original PDF privately…");
+        const pdfUrl = await upload(rawFile);
+        const images:string[] = [];
+        for (let i=0;i<draft.previews.length;i++) {
+          setImportProgress(`Uploading preview ${i+1} of ${draft.previews.length}…`);
+          images.push(await upload(draft.previews[i]));
+        }
+        setEditingCertificate(prev => ({id: prev?.id || Date.now(), title:draft.title, issuer:draft.issuer,
+          issueDate:draft.issueDate, category:draft.category, credentialId:draft.credentialId,
+          description:draft.description, subtitle:draft.subtitle, paperTitle:draft.paperTitle,
+          image:images[0] || "", additionalImages:images.slice(1),pdfUrl}));
+        setImportWarnings([...draft.warnings,"Review the extracted fields and visible previews before publishing. The original PDF remains private."]);
+        return;
+      }
+      if (!rawFile.type.startsWith("image/") || rawFile.type==="image/svg+xml") throw new Error("Select a JPG, PNG, WebP, or GIF image.");
       const file = await compressImageIfNeeded(rawFile);
       const formData = new FormData();
       formData.append("file", file);
@@ -252,21 +294,22 @@ export default function AdminDashboardClient({
         setContent(updated);
         handleSave(updated);
       } else if (uploadTarget.type === "project") {
-        setEditingProject((prev) => (prev ? { ...prev, img: uploadedUrl } : prev));
+        setEditingProject((prev) => (prev ? { ...prev, img: uploadedUrl, image: uploadedUrl } : prev));
       } else if (uploadTarget.type === "experience") {
         setEditingExperience((prev) => (prev ? { ...prev, thumbnail: uploadedUrl } : prev));
       } else if (uploadTarget.type === "certificate-image") {
         setEditingCertificate((prev) => (prev ? { ...prev, image: uploadedUrl } : prev));
-      } else if (uploadTarget.type === "certificate-pdf") {
-        setEditingCertificate((prev) => (prev ? { ...prev, pdfUrl: uploadedUrl } : prev));
+
       } else if (uploadTarget.type === "photography-image") {
         setEditingPhotograph((prev) => (prev ? { ...prev, image: uploadedUrl } : prev));
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Upload failed";
-      alert(msg);
+      setStatusMessage({type:"error",text:msg});
+      setImportWarnings([msg]);
     } finally {
       setUploadingField(null);
+      setImportProgress("");
       setUploadTarget(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -293,7 +336,7 @@ export default function AdminDashboardClient({
         type="file"
         ref={fileInputRef}
         onChange={handleFileUpload}
-        accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,application/pdf"
+        accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
         className="hidden"
       />
 
@@ -349,7 +392,7 @@ export default function AdminDashboardClient({
           {/* Save Button */}
           <button
             onClick={() => handleSave()}
-            disabled={saving}
+            disabled={saving || !persistentStorageReady}
             className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-purple text-black text-xs font-semibold hover:bg-purple/90 transition-all shadow-[0_0_20px_rgba(203,172,249,0.3)] disabled:opacity-50 cursor-pointer"
           >
             {saving ? (
@@ -371,6 +414,11 @@ export default function AdminDashboardClient({
         </div>
       </header>
 
+      {!persistentStorageReady && (
+        <div className="bg-amber-950/70 border-b border-amber-500/40 text-amber-100 px-4 py-3 text-sm">
+          <strong>One-time setup required:</strong> In Vercel Storage, create or connect a <strong>private Blob store</strong> to this portfolio project and redeploy. Publishing and uploads remain disabled until permanent storage is configured.
+        </div>
+      )}
       {/* Global Status Notification */}
       {statusMessage && (
         <div
@@ -690,9 +738,14 @@ export default function AdminDashboardClient({
                       id: Date.now(),
                       title: "",
                       des: "",
-                      img: "/p1.svg",
-                      iconLists: ["/next.svg", "/tail.svg", "/ts.svg"],
-                      link: "https://github.com/Anjaliavv51",
+                      img: "",
+                      image: "",
+                      summary: "",
+                      iconLists: [],
+                      tags: [],
+                      github: "",
+                      live: "",
+                      link: "",
                     });
                     setIsNewProject(true);
                   }}
@@ -714,7 +767,7 @@ export default function AdminDashboardClient({
                       <div className="relative w-full h-36 rounded-xl overflow-hidden bg-[#13162D] mb-4 border border-white/[0.05]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={proj.img || "/bg.png"}
+                          src={proj.image || proj.img || "/bg.png"}
                           alt={proj.title}
                           className="w-full h-full object-cover"
                         />
@@ -768,8 +821,7 @@ export default function AdminDashboardClient({
                                 ),
                               };
                               setContent(updated);
-                              setStoredPortfolioContent(updated);
-                              setDeleteConfirmId(null);
+                                                      setDeleteConfirmId(null);
                               handleSave(updated);
                             }}
                             className="px-3 py-2 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold hover:bg-red-500/30 transition-all cursor-pointer min-h-[44px]"
@@ -868,8 +920,7 @@ export default function AdminDashboardClient({
                               ),
                             };
                             setContent(updated);
-                            setStoredPortfolioContent(updated);
-                            setDeleteConfirmId(null);
+                                                  setDeleteConfirmId(null);
                             handleSave(updated);
                           }}
                           className="px-2 py-1 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-[10px] font-bold hover:bg-red-500/30 transition-all cursor-pointer"
@@ -902,7 +953,7 @@ export default function AdminDashboardClient({
                     Certificates & Credentials
                   </h2>
                   <p className="text-xs text-white-100">
-                    Manage research paper presentations, conference publications, and open-source contributor awards.
+                    Import a certificate PDF to extract its details and create its preview pages, then review and publish. The PDF stays private.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -914,6 +965,10 @@ export default function AdminDashboardClient({
                     <FaArrowUpRightFromSquare className="text-[10px]" />
                     <span>View Public Page</span>
                   </Link>
+                  <button type="button" disabled={!persistentStorageReady || !!uploadingField} onClick={()=>{
+                    setEditingCertificate({id:Date.now(),title:"",issuer:"",issueDate:"",category:"Professional Certification",description:"",image:""});
+                    setIsNewCertificate(true);setImportWarnings([]);triggerUpload("certificate-pdf");
+                  }} className="px-3.5 py-2 rounded-xl bg-emerald-300 text-black text-xs font-semibold flex gap-1.5 items-center disabled:opacity-50"><FaFilePdf /> Import PDF</button>
                   <button
                     onClick={() => {
                       setEditingCertificate({
@@ -926,11 +981,12 @@ export default function AdminDashboardClient({
                         }),
                         category: "Research Conference",
                         description: "",
-                        image: "/certificates/mica-2025-springer.png",
-                        pdfUrl: "/certificates/mica-2025-springer.pdf",
+                        image: "",
+                        pdfUrl: "",
                         credentialId: "",
                       });
                       setIsNewCertificate(true);
+                      setImportWarnings([]);
                     }}
                     className="px-3.5 py-2 rounded-xl bg-purple text-black text-xs font-semibold hover:bg-purple/90 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(203,172,249,0.3)] cursor-pointer"
                   >
@@ -951,7 +1007,7 @@ export default function AdminDashboardClient({
                       <div className="relative w-full h-44 rounded-xl overflow-hidden bg-black-100 mb-4 border border-white/[0.08] group">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={cert.image}
+                          src={cert.image || "/bg.png"}
                           alt={cert.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
@@ -1008,7 +1064,7 @@ export default function AdminDashboardClient({
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => {
-                            setEditingCertificate(cert);
+                            setImportWarnings([]); setEditingCertificate(cert);
                             setIsNewCertificate(false);
                           }}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-lg text-white-100 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
@@ -1026,8 +1082,7 @@ export default function AdminDashboardClient({
                                 ),
                               };
                               setContent(updated);
-                              setStoredPortfolioContent(updated);
-                              setDeleteConfirmId(null);
+                                                      setDeleteConfirmId(null);
                               handleSave(updated);
                             }}
                             className="px-3 py-2 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold hover:bg-red-500/30 transition-all cursor-pointer min-h-[44px]"
@@ -1173,8 +1228,7 @@ export default function AdminDashboardClient({
                                 ),
                               };
                               setContent(updated);
-                              setStoredPortfolioContent(updated);
-                              setDeleteConfirmId(null);
+                                                      setDeleteConfirmId(null);
                               handleSave(updated);
                             }}
                             className="px-3 py-2 rounded bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-bold hover:bg-red-500/30 transition-all cursor-pointer min-h-[44px]"
@@ -1352,7 +1406,7 @@ export default function AdminDashboardClient({
                 rows={3}
                 value={editingProject.des}
                 onChange={(e) =>
-                  setEditingProject({ ...editingProject, des: e.target.value })
+                  setEditingProject({ ...editingProject, des: e.target.value, summary: e.target.value })
                 }
                 className="w-full px-3.5 py-2 rounded-lg bg-black-100 border border-white/[0.1] text-white text-sm resize-none"
               />
@@ -1360,18 +1414,23 @@ export default function AdminDashboardClient({
 
             <div>
               <label className="block text-xs font-semibold text-white-100 uppercase mb-1">
-                Project Link (GitHub or Live URL)
+                GitHub Repository URL (optional)
               </label>
               <input
                 type="url"
-                value={editingProject.link}
+                value={editingProject.github || editingProject.link || ""}
                 onChange={(e) =>
-                  setEditingProject({ ...editingProject, link: e.target.value })
+                  setEditingProject({ ...editingProject, link: e.target.value, github: e.target.value })
                 }
                 className="w-full px-3.5 py-2 rounded-lg bg-black-100 border border-white/[0.1] text-white text-sm"
               />
             </div>
 
+            <div>
+              <label className="block text-xs font-semibold text-white-100 uppercase mb-1">Live website URL (optional)</label>
+              <input type="url" value={editingProject.live || ""} onChange={e=>setEditingProject({...editingProject,live:e.target.value})} className="w-full px-3.5 py-2 rounded-lg bg-black-100 border border-white/[0.1] text-white text-sm" placeholder="https://..." />
+              <label className="mt-3 flex gap-2 items-center text-xs text-white-100"><input type="checkbox" checked={Boolean(editingProject.showInResearch)} onChange={e=>setEditingProject({...editingProject,showInResearch:e.target.checked})}/> Also show as a research project on the home page</label>
+            </div>
             <div>
               <label className="block text-xs font-semibold text-white-100 uppercase mb-1">
                 Cover Image URL
@@ -1381,7 +1440,7 @@ export default function AdminDashboardClient({
                   type="text"
                   value={editingProject.img}
                   onChange={(e) =>
-                    setEditingProject({ ...editingProject, img: e.target.value })
+                    setEditingProject({ ...editingProject, img: e.target.value, image: e.target.value })
                   }
                   className="flex-1 px-3.5 py-2 rounded-lg bg-black-100 border border-white/[0.1] text-white text-sm"
                 />
@@ -1398,15 +1457,15 @@ export default function AdminDashboardClient({
 
             <div>
               <label className="block text-xs font-semibold text-white-100 uppercase mb-1">
-                Tech Icons (comma-separated, e.g. /next.svg, /ts.svg, /tail.svg)
+                Technologies (comma-separated, e.g. HTML, CSS, JavaScript)
               </label>
               <input
                 type="text"
-                value={editingProject.iconLists?.join(", ") || ""}
+                value={editingProject.tags?.join(", ") || ""}
                 onChange={(e) =>
                   setEditingProject({
                     ...editingProject,
-                    iconLists: e.target.value
+                    tags: e.target.value
                       .split(",")
                       .map((s) => s.trim())
                       .filter(Boolean),
@@ -1568,6 +1627,17 @@ export default function AdminDashboardClient({
             <h3 className="text-lg font-bold text-white">
               {isNewCertificate ? "Add Certificate" : "Edit Certificate"}
             </h3>
+            {importProgress && <div className="bg-purple/10 p-3 text-sm rounded-xl" role="status">{importProgress}</div>}
+            {!!importWarnings.length && <div className="bg-amber-500/10 text-amber-200 text-xs p-3 rounded-xl">{importWarnings.map((w,i)=><p key={i}>{w}</p>)}</div>}
+            {!!editingCertificate.image && <div className="flex items-center gap-2 overflow-x-auto">
+              {[editingCertificate.image,...(editingCertificate.additionalImages||[])].map((url,i)=>(
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={i} src={url} alt={`Certificate page ${i+1}`} className="h-28 rounded-lg border border-white/10 object-contain" />
+              ))}
+              {!!editingCertificate.additionalImages?.length && <button type="button" className="text-xs text-purple shrink-0" onClick={()=>setEditingCertificate({...editingCertificate,additionalImages:[]})}>Publish first page only</button>}
+            </div>}
+            <div className="text-xs text-white-100">Review the title, issuer, date and the preview image(s) before publishing. The original PDF remains private. Maximum 4 MB per PDF.</div>
+
 
             <div>
               <label className="block text-xs font-semibold text-white-100 uppercase mb-1">
@@ -1643,6 +1713,7 @@ export default function AdminDashboardClient({
                   <option value="Research Conference">Research Conference</option>
                   <option value="Open Source">Open Source</option>
                   <option value="Creative & Arts">Creative & Arts</option>
+                  <option value="Professional Certification">Professional Certification</option>
                   <option value="Course / Specialization">
                     Course / Specialization
                   </option>
@@ -1670,6 +1741,10 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label className="block text-xs font-semibold text-white-100 uppercase mb-1">Subtitle / result (optional)</label><input value={editingCertificate.subtitle||""} onChange={e=>setEditingCertificate({...editingCertificate,subtitle:e.target.value})} className="w-full px-3.5 py-2 rounded-lg bg-black-100 border border-white/10 text-white text-sm" /></div>
+              <div><label className="block text-xs font-semibold text-white-100 uppercase mb-1">Paper title (optional)</label><input value={editingCertificate.paperTitle||""} onChange={e=>setEditingCertificate({...editingCertificate,paperTitle:e.target.value})} className="w-full px-3.5 py-2 rounded-lg bg-black-100 border border-white/10 text-white text-sm" /></div>
+            </div>
             <div>
               <label className="block text-xs font-semibold text-white-100 uppercase mb-1">
                 Description & Highlights
@@ -1733,12 +1808,7 @@ export default function AdminDashboardClient({
                 <input
                   type="text"
                   value={editingCertificate.pdfUrl || ""}
-                  onChange={(e) =>
-                    setEditingCertificate({
-                      ...editingCertificate,
-                      pdfUrl: e.target.value,
-                    })
-                  }
+                  readOnly
                   placeholder="/certificates/....pdf or uploaded URL"
                   className="flex-1 px-3.5 py-2 rounded-lg bg-black-100 border border-white/[0.1] text-white text-sm"
                 />
@@ -1764,15 +1834,17 @@ export default function AdminDashboardClient({
               <button
                 type="button"
                 onClick={() => setEditingCertificate(null)}
+                disabled={!!uploadingField || saving}
                 className="px-4 py-2 rounded-lg text-white-100 hover:text-white text-xs font-medium cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={saving || !!uploadingField || !persistentStorageReady}
                 onClick={() => {
-                  if (!editingCertificate.title.trim()) {
-                    alert("Please provide a certificate title");
+                  if (!editingCertificate.title.trim() || !editingCertificate.image.trim() || !editingCertificate.issuer.trim() || !editingCertificate.issueDate.trim()) {
+                    alert("Review the title, issuer, issue date and preview before publishing.");
                     return;
                   }
                   let updatedList: CertificateItem[];
@@ -1796,13 +1868,12 @@ export default function AdminDashboardClient({
                   }
                   const updated = { ...content, certificates: updatedList };
                   setContent(updated);
-                  setStoredPortfolioContent(updated);
-                  setEditingCertificate(null);
+                              setEditingCertificate(null);
                   handleSave(updated);
                 }}
                 className="px-5 py-2 rounded-lg bg-purple text-black text-xs font-bold hover:bg-purple/90 cursor-pointer"
               >
-                Save Certificate
+                Publish Certificate
               </button>
             </div>
           </div>
@@ -2046,8 +2117,7 @@ export default function AdminDashboardClient({
                   }
                   const updated = { ...content, photography: updatedList };
                   setContent(updated);
-                  setStoredPortfolioContent(updated);
-                  setEditingPhotograph(null);
+                              setEditingPhotograph(null);
                   handleSave(updated);
                 }}
                 className="px-5 py-2 rounded-lg bg-purple text-black text-xs font-bold hover:bg-purple/90 cursor-pointer"

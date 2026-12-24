@@ -10,8 +10,8 @@ export const metadata = {
     "Official research conference certificates, presentations, and open-source contributions by Pamidi Lakshmi Pavananjali.",
 };
 
-export default function CertificatesPage() {
-  const content = getPortfolioContent();
+export default async function CertificatesPage() {
+  const content = await getPortfolioContent();
 
   return <CertificatesClient initialContent={content} />;
 }

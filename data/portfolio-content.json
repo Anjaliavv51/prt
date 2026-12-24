@@ -105,6 +105,7 @@
     {
       "id": 1,
       "title": "CDHAT-Net: Motor Imagery EEG Classification",
+      "showInResearch": true,
       "des": "Research on motor imagery EEG classification using graph and attention-based deep learning for brain–computer interfaces.",
       "summary": "Research on motor imagery EEG classification using graph and attention-based deep learning for brain–computer interfaces.",
       "img": "/project-previews/cdhat-brain-eeg.webp",
@@ -285,6 +286,7 @@
     {
       "id": 1,
       "title": "4th International Conference on Advanced Communications and Machine Intelligence (MICA 2025)",
+      "paperTitle": "A Comprehensive Analysis of Heart Disease Prediction Using Machine Learning Approaches",
       "subtitle": "Conference Presentation Certificate",
       "category": "Research Conference",
       "issuer": "ICFAI University Tripura · MICA 2025",
@@ -297,6 +299,7 @@
     {
       "id": 2,
       "title": "International Conference on Advanced Design, Materials, and Biomedical Engineering (ICDMB 2026)",
+      "paperTitle": "DCFG-Net: A Dynamic Cross-Frequency Graph Network for Interpretable EEG Motor Imagery Classification",
       "subtitle": "MANIT Bhopal & ANRF Sponsored Conference Presentation",
       "category": "Research Conference",
       "issuer": "MANIT Bhopal & Anusandhan National Research Foundation (ANRF)",
