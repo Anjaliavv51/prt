@@ -107,7 +107,7 @@ prt/
 
 ## ⚡ Getting Started
 
-**Prerequisites:** [Node.js](https://nodejs.org) 18.18+ and npm.
+**Prerequisites:** [Node.js](https://nodejs.org) 20+ and npm.
 
 ```bash
 # 1. Clone the repository
@@ -143,7 +143,16 @@ The easiest way to ship this is on **[Vercel](https://vercel.com/new)**:
 1. Push the repo to GitHub.
 2. Import it in Vercel.
 3. Add the variables from `.env.example` in **Project Settings → Environment Variables**.
-4. Deploy. Every push to `main` goes live automatically.
+4. In Vercel Storage, create a **private Blob store** and connect it to the project serving the production domain, including the Production environment. Keep the provisioned credentials server-only.
+5. Deploy. Every push to `main` goes live automatically.
+
+### Owner dashboard
+
+Open `/admin` directly or use **Owner login** in the footer. Set a strong unique `ADMIN_PASSWORD` (or `ADMIN_PASSWORD_HASH`), `ADMIN_USERNAME` and a random `SESSION_SECRET` of at least 32 characters in private Vercel environment settings. Never commit credentials.
+
+The dashboard supports editing projects, certificates, experience and other portfolio content. For certificates, choose **Import PDF** (maximum 4 MB). Extracted text or OCR fills an editable draft, with previews of up to ten pages. Review the fields and selected public preview pages, then publish. The original PDF remains private and can only be downloaded by the authenticated owner. The portfolio will display published certificate metadata and selected previews.
+
+On Vercel, a connected private Blob store is required for persistent uploads and saves; if it is unavailable, publishing fails rather than claiming an update was saved. For local development only, content and uploads are stored under the ignored `vault/portfolio-store` directory.
 
 ## 🤝 Featured Projects
 

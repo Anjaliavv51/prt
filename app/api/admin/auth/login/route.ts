@@ -1,3 +1,4 @@
+import { sameOrigin } from "@/lib/admin-request";
 import { NextRequest, NextResponse } from "next/server";
 import {
   getAdminCredentials,
@@ -11,6 +12,7 @@ import {
 } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
+  if (!sameOrigin(request)) return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
   try {
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -38,6 +40,9 @@ export async function POST(request: NextRequest) {
 
     const { username, password } = body;
     const credentials = getAdminCredentials();
+    if (!credentials.passwordHash || (process.env.NODE_ENV === "production" && (process.env.SESSION_SECRET?.length || 0) < 32)) {
+      return NextResponse.json({error:"Administrator login is not configured. Set ADMIN_PASSWORD (or ADMIN_PASSWORD_HASH) and a 32+ character SESSION_SECRET in Vercel."}, {status:503});
+    }
 
     // Case-insensitive trimmed username check
     const usernameMatches =
@@ -74,7 +79,7 @@ export async function POST(request: NextRequest) {
       value: token,
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "strict",
       path: "/",
       maxAge: Math.floor(SESSION_DURATION_MS / 1000),
     });

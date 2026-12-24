@@ -1,6 +1,4 @@
 import crypto from "crypto";
-import fs from "fs";
-import path from "path";
 import { cookies } from "next/headers";
 
 const SESSION_COOKIE_NAME = "portfolio_admin_session";
@@ -12,14 +10,15 @@ const MAX_ATTEMPTS = 10;
 interface RateLimitEntry {
   attempts: number;
   blockedUntil: number;
+  startedAt: number;
 }
 const rateLimitMap = new Map<string, RateLimitEntry>();
 
 function getSecretKey(): string {
   const secret = process.env.SESSION_SECRET;
-  if (!secret) {
+  if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === "production") {
-      throw new Error("CRITICAL SECURITY ERROR: SESSION_SECRET is required in production");
+      throw new Error("CRITICAL SECURITY ERROR: SESSION_SECRET of at least 32 characters is required in production");
     }
     return "dev_local_only_session_fallback_secret_key_8f3d6c7b9a1e4f2";
   }
@@ -40,83 +39,21 @@ export function hashPassword(password: string): string {
  * Verify a candidate password against a stored scrypt or bcrypt hash
  */
 export function verifyPassword(password: string, storedHash: string): boolean {
-  if (!password || !storedHash) return false;
-
-  const check = (candidate: string): boolean => {
-    // Support scrypt format: scrypt$salt$hash
-    if (storedHash.startsWith("scrypt$")) {
-      const parts = storedHash.split("$");
-      if (parts.length !== 3) return false;
-      const [, salt, expectedHashHex] = parts;
-      const derivedKey = crypto.scryptSync(candidate, salt, 64);
-      const expectedBuffer = Buffer.from(expectedHashHex, "hex");
-      if (derivedKey.length !== expectedBuffer.length) return false;
-      return crypto.timingSafeEqual(derivedKey, expectedBuffer);
-    }
-
-    // Plain-text fallback check for initial development env comparison (timing-safe)
-    const a = Buffer.from(candidate);
-    const b = Buffer.from(storedHash);
-    if (a.length !== b.length) return false;
-    return crypto.timingSafeEqual(a, b);
-  };
-
-  return check(password) || (password.trim() !== password && check(password.trim()));
+  if (!password || password.length > 256 || !storedHash.startsWith("scrypt$")) return false;
+  const [,salt,expectedHashHex] = storedHash.split("$");
+  if (!salt || !/^[0-9a-f]{128}$/i.test(expectedHashHex || "")) return false;
+  const derived = crypto.scryptSync(password,salt,64);
+  return crypto.timingSafeEqual(derived,Buffer.from(expectedHashHex,"hex"));
 }
 
-/**
- * Path to secure admin credentials store
- */
-const AUTH_FILE_PATH = path.join(process.cwd(), "data", "admin-auth.json");
-
-interface AdminAuthStore {
-  username: string;
-  passwordHash: string;
-  updatedAt: string;
-}
-
-/**
- * Get configured admin credentials from environment or secure local hash store
- */
+// One configured administrator. The environment is authoritative;
+// never load credentials from a repository file in production.
 export function getAdminCredentials(): { username: string; passwordHash: string } {
-  const envUsername = (process.env.ADMIN_USERNAME || "plpanjali05").trim();
-  const envPassword = (process.env.ADMIN_PASSWORD || "").trim();
-
-  // Check if hash store exists
-  if (fs.existsSync(AUTH_FILE_PATH)) {
-    try {
-      const raw = fs.readFileSync(AUTH_FILE_PATH, "utf-8");
-      const store: AdminAuthStore = JSON.parse(raw);
-      if (store.username && store.passwordHash) {
-        return { username: store.username, passwordHash: store.passwordHash };
-      }
-    } catch {
-      // fallback to re-init
-    }
-  }
-
-  // If no password configured in environment, return empty hash to prevent any login
-  if (!envPassword) {
-    return { username: envUsername, passwordHash: "" };
-  }
-
-  // Initialize hash store from env
-  const hash = hashPassword(envPassword);
-  const initialStore: AdminAuthStore = {
-    username: envUsername,
-    passwordHash: hash,
-    updatedAt: new Date().toISOString(),
-  };
-
-  try {
-    const dir = path.dirname(AUTH_FILE_PATH);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(AUTH_FILE_PATH, JSON.stringify(initialStore, null, 2), "utf-8");
-  } catch {
-    // In serverless / read-only production environments this is harmless
-  }
-
-  return { username: envUsername, passwordHash: hash };
+  const username = (process.env.ADMIN_USERNAME || "plpanjali05").trim();
+  const storedHash = process.env.ADMIN_PASSWORD_HASH || "";
+  const password = process.env.ADMIN_PASSWORD || "";
+  if (storedHash.startsWith("scrypt$")) return {username,passwordHash:storedHash};
+  return {username,passwordHash:password ? hashPassword(password) : ""};
 }
 
 /**
@@ -135,8 +72,8 @@ export function checkRateLimit(identifier: string): { allowed: boolean; retryAft
     return { allowed: false, retryAfterSeconds: remaining };
   }
 
-  // Window expired, reset
-  if (now - (entry.blockedUntil - RATE_LIMIT_WINDOW_MS) > RATE_LIMIT_WINDOW_MS) {
+  // Keep failures within a bounded rolling window.
+  if (now - entry.startedAt >= RATE_LIMIT_WINDOW_MS) {
     rateLimitMap.delete(identifier);
     return { allowed: true };
   }
@@ -146,7 +83,8 @@ export function checkRateLimit(identifier: string): { allowed: boolean; retryAft
 
 export function recordFailedAttempt(identifier: string): { blocked: boolean; retryAfterSeconds?: number } {
   const now = Date.now();
-  const entry = rateLimitMap.get(identifier) || { attempts: 0, blockedUntil: 0 };
+  const previous = rateLimitMap.get(identifier);
+  const entry = previous && now - previous.startedAt < RATE_LIMIT_WINDOW_MS ? previous : { attempts: 0, blockedUntil: 0, startedAt: now };
 
   entry.attempts += 1;
   if (entry.attempts >= MAX_ATTEMPTS) {
@@ -209,7 +147,7 @@ export function verifySessionToken(token: string): { valid: boolean; username?: 
     const jsonStr = Buffer.from(payloadBase64, "base64url").toString("utf-8");
     const payload = JSON.parse(jsonStr);
 
-    if (Date.now() > payload.expiresAt) {
+    if (typeof payload.username !== "string" || !Number.isFinite(payload.expiresAt) || !Number.isFinite(payload.createdAt) || payload.expiresAt - payload.createdAt > SESSION_DURATION_MS || payload.createdAt > Date.now() + 60000 || Date.now() >= payload.expiresAt) {
       return { valid: false };
     }
 

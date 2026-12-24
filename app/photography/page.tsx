@@ -10,8 +10,8 @@ export const metadata = {
     "Explore the photography portfolio of Pamidi Lakshmi Pavananjali - Awarded 2nd Place in Structures and Macro Photography categories by Drśya Multimedia Club.",
 };
 
-export default function PhotographyPage() {
-  const content = getPortfolioContent();
+export default async function PhotographyPage() {
+  const content = await getPortfolioContent();
 
   return <PhotographyClient initialContent={content} />;
 }

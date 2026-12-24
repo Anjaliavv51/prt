@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
-import os from "os";
 import { revalidatePath } from "next/cache";
+import { readContent, persistContent, storageReady, STORAGE_SETUP } from "./portfolio-storage";
 
 export interface ProfileData {
   name: string;
@@ -31,6 +31,7 @@ export interface ProjectItem {
   github?: string;
   live?: string;
   sourceLabel?: string;
+  showInResearch?: boolean;
   tags?: string[];
   featured?: boolean;
 }
@@ -65,6 +66,7 @@ export interface CertificateItem {
   id: number;
   title: string;
   subtitle?: string;
+  paperTitle?: string;
   category: "Research Conference" | "Open Source" | "Achievement" | "Other" | string;
   issuer: string;
   issueDate: string;
@@ -100,17 +102,6 @@ export interface PortfolioContent {
 }
 
 const DATA_FILE_PATH = path.join(process.cwd(), "data", "portfolio-content.json");
-const TMP_DATA_FILE_PATH = path.join(os.tmpdir(), "portfolio-content.json");
-
-const isServerless = Boolean(
-  process.env.VERCEL ||
-  process.env.AWS_LAMBDA_FUNCTION_NAME ||
-  process.env.LAMBDA_TASK_ROOT
-);
-
-// In-memory memory cache for fast access within same serverless process
-let inMemoryContentCache: PortfolioContent | null = null;
-
 export const DEFAULT_PHOTOGRAPHY: PhotographItem[] = [
   {
     id: 1,
@@ -238,6 +229,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     {
       "id": 1,
       "title": "CDHAT-Net: Motor Imagery EEG Classification",
+    "showInResearch": true,
       "des": "Research on motor imagery EEG classification using graph and attention-based deep learning for brain–computer interfaces.",
       "summary": "Research on motor imagery EEG classification using graph and attention-based deep learning for brain–computer interfaces.",
       "img": "/project-previews/cdhat-brain-eeg.webp",
@@ -416,6 +408,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     {
       id: 1,
       title: "4th International Conference on Advanced Communications and Machine Intelligence (MICA 2025)",
+      paperTitle: "A Comprehensive Analysis of Heart Disease Prediction Using Machine Learning Approaches",
       subtitle: "Conference Presentation Certificate",
       category: "Research Conference",
       issuer: "ICFAI University Tripura · MICA 2025",
@@ -428,6 +421,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     {
       id: 2,
       title: "International Conference on Advanced Design, Materials, and Biomedical Engineering (ICDMB 2026)",
+      paperTitle: "DCFG-Net: A Dynamic Cross-Frequency Graph Network for Interpretable EEG Motor Imagery Classification",
       subtitle: "MANIT Bhopal & ANRF Sponsored Conference Presentation",
       category: "Research Conference",
       issuer: "MANIT Bhopal & Anusandhan National Research Foundation (ANRF)",
@@ -472,137 +466,74 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
 /**
  * Read portfolio content from persistent file or serverless /tmp cache, initializing with defaults if missing
  */
-export function getPortfolioContent(): PortfolioContent {
-  // 0. Return in-memory cache if active
-  if (inMemoryContentCache) {
-    return inMemoryContentCache;
-  }
-
-  // 1. Try reading from TMP_DATA_FILE_PATH first (in-memory/serverless cache updated via admin dashboard)
+function baselineContent(): PortfolioContent {
   try {
-    if (fs.existsSync(TMP_DATA_FILE_PATH)) {
-      const raw = fs.readFileSync(TMP_DATA_FILE_PATH, "utf-8");
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        const result: PortfolioContent = {
-          ...DEFAULT_PORTFOLIO_CONTENT,
-          ...parsed,
-          profile: { ...DEFAULT_PORTFOLIO_CONTENT.profile, ...(parsed.profile || {}) },
-          certificates: parsed.certificates || DEFAULT_PORTFOLIO_CONTENT.certificates,
-          photography: parsed.photography || DEFAULT_PORTFOLIO_CONTENT.photography || [],
-        };
-        inMemoryContentCache = result;
-        return result;
-      }
-    }
-  } catch (err) {
-    console.warn("Could not read from TMP_DATA_FILE_PATH:", err);
-  }
-
-  // 2. Try reading from primary project repository data file
-  try {
-    if (fs.existsSync(DATA_FILE_PATH)) {
-      const raw = fs.readFileSync(DATA_FILE_PATH, "utf-8");
-      const parsed = JSON.parse(raw);
-      const result: PortfolioContent = {
-        ...DEFAULT_PORTFOLIO_CONTENT,
-        ...parsed,
-        profile: { ...DEFAULT_PORTFOLIO_CONTENT.profile, ...(parsed.profile || {}) },
-        certificates: parsed.certificates || DEFAULT_PORTFOLIO_CONTENT.certificates,
-        photography: parsed.photography || DEFAULT_PORTFOLIO_CONTENT.photography || [],
-      };
-      inMemoryContentCache = result;
-      return result;
-    }
-  } catch (err) {
-    console.error("Error reading portfolio data file:", err);
-  }
-
-  // 3. Initialize data file on first run if writable and not in serverless
-  if (!isServerless) {
-    try {
-      const dir = path.dirname(DATA_FILE_PATH);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(DEFAULT_PORTFOLIO_CONTENT, null, 2), "utf-8");
-    } catch {
-      // Expected in read-only environments
-    }
-  }
-
-  inMemoryContentCache = DEFAULT_PORTFOLIO_CONTENT;
-  return DEFAULT_PORTFOLIO_CONTENT;
+    const data = JSON.parse(fs.readFileSync(DATA_FILE_PATH, "utf8"));
+    return { ...DEFAULT_PORTFOLIO_CONTENT, ...data, profile: { ...DEFAULT_PORTFOLIO_CONTENT.profile, ...data.profile } };
+  } catch { return DEFAULT_PORTFOLIO_CONTENT; }
 }
 
-/**
- * Save updated portfolio content atomically and revalidate public route
- * Gracefully handles read-only serverless environments (Vercel) without triggering EROFS
- */
-export function savePortfolioContent(newContent: Partial<PortfolioContent>): { success: boolean; content?: PortfolioContent; error?: string } {
+function mergeContent(base: PortfolioContent, incoming: Partial<PortfolioContent>): PortfolioContent {
+  const updated = { ...base, ...incoming, profile: { ...base.profile, ...(incoming.profile || {}) } };
+  return updated;
+}
+
+export async function getPortfolioContent(strict = false): Promise<PortfolioContent> {
+  const base = baselineContent();
   try {
-    const current = getPortfolioContent();
-    const updated: PortfolioContent = {
-      ...current,
-      ...newContent,
-      profile: {
-        ...current.profile,
-        ...(newContent.profile || {}),
-      },
-      gridItems: newContent.gridItems !== undefined ? newContent.gridItems : (current.gridItems || DEFAULT_PORTFOLIO_CONTENT.gridItems),
-      projects: newContent.projects !== undefined ? newContent.projects : (current.projects || DEFAULT_PORTFOLIO_CONTENT.projects),
-      workExperience: newContent.workExperience !== undefined ? newContent.workExperience : (current.workExperience || DEFAULT_PORTFOLIO_CONTENT.workExperience),
-      certificates: newContent.certificates !== undefined ? newContent.certificates : (current.certificates || DEFAULT_PORTFOLIO_CONTENT.certificates),
-      photography: newContent.photography !== undefined ? newContent.photography : (current.photography || DEFAULT_PHOTOGRAPHY),
-      socialMedia: newContent.socialMedia !== undefined ? newContent.socialMedia : (current.socialMedia || DEFAULT_PORTFOLIO_CONTENT.socialMedia),
-      navItems: newContent.navItems !== undefined ? newContent.navItems : (current.navItems || DEFAULT_PORTFOLIO_CONTENT.navItems),
-      updatedAt: new Date().toISOString(),
-    };
-
-    // Keep navItems resume link in sync with profile resume link
-    if (updated.profile.resumeLink) {
-      updated.navItems = updated.navItems.map((item) =>
-        item.name.toLowerCase() === "resume" ? { ...item, link: updated.profile.resumeLink } : item
-      );
+    const saved = await readContent();
+    if (saved && saved.content && typeof saved.content === "object") {
+      return mergeContent(base, saved.content as Partial<PortfolioContent>);
     }
+  } catch (err) {
+    if (strict) throw err;
+    console.warn("Persistent content could not be loaded; serving bundled content.");
+  }
+  return base;
+}
 
-    inMemoryContentCache = updated;
-    const jsonStr = JSON.stringify(updated, null, 2);
-
-    // 1. Always write to serverless TMP_DATA_FILE_PATH (always writable in AWS Lambda / Vercel Serverless)
-    try {
-      const tmpTemp = `${TMP_DATA_FILE_PATH}.tmp.${Date.now()}`;
-      fs.writeFileSync(tmpTemp, jsonStr, "utf-8");
-      fs.renameSync(tmpTemp, TMP_DATA_FILE_PATH);
-    } catch (err) {
-      console.warn("Could not write to TMP_DATA_FILE_PATH:", err);
+/** Store only explicit owner-edited sections; reject unsafe URLs and raw PDFs in publicly served JSON. */
+function validContent(data: Partial<PortfolioContent>): boolean {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  const allowed = new Set(["profile","navItems","projects","workExperience","socialMedia","gridItems","certificates","photography","updatedAt"]);
+  if (Object.keys(data).some(key => !allowed.has(key))) return false;
+  for (const key of ["navItems","projects","workExperience","socialMedia","gridItems","certificates","photography"] as const) {
+    const list = data[key]; if (list !== undefined && (!Array.isArray(list) || list.length > 250 || list.some(x => !x || typeof x !== "object" || Array.isArray(x)))) return false;
+  }
+  const keys = new Set(["image","img","link","live","github","href","thumbnail","dpImage","resumeLink","spareImg"]);
+  function validate(value: unknown, key = ""): boolean {
+    if (typeof value === "string") {
+      if (value.length > 10000) return false;
+      if (key === "pdfUrl") return !value || /^\/api\/admin\/documents\/[A-Za-z0-9_.-]+\.pdf$/.test(value);
+      if (keys.has(key)) return !value || /^#[-\w]+$/.test(value) || /^\/(?!\/|\\)/.test(value) || /^https?:\/\//i.test(value) || (key === "href" && /^mailto:/i.test(value));
+      return true;
     }
+    if (Array.isArray(value)) return value.length <= 250 && value.every(x => validate(x,key === "additionalImages" || key === "iconLists" ? "image" : ""));
+    if (value && typeof value === "object") return Object.entries(value).every(([k,v]) => validate(v,k));
+    return value === null || ["number","boolean","undefined"].includes(typeof value);
+  }
+  return validate(data);
+}
 
-    // 2. Only write to local repository DATA_FILE_PATH if NOT running in serverless (avoids EROFS completely)
-    if (!isServerless) {
-      try {
-        const dir = path.dirname(DATA_FILE_PATH);
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-        const tempPath = `${DATA_FILE_PATH}.tmp.${Date.now()}`;
-        fs.writeFileSync(tempPath, jsonStr, "utf-8");
-        fs.renameSync(tempPath, DATA_FILE_PATH);
-      } catch (err: unknown) {
-        console.warn("Could not write to local DATA_FILE_PATH:", err);
-      }
+export async function savePortfolioContent(newContent: Partial<PortfolioContent>): Promise<{success:boolean;content?:PortfolioContent;error?:string;conflict?:boolean;unavailable?:boolean}> {
+  if (!storageReady()) return {success:false,error:STORAGE_SETUP,unavailable:true};
+  if (!validContent(newContent)) return {success:false,error:"The content contains an invalid field or unsafe link. Check the form and try again."};
+  try {
+    const base = baselineContent();
+    const saved = await readContent();
+    const current = saved?.content && typeof saved.content === "object"
+      ? mergeContent(base,saved.content as Partial<PortfolioContent>) : base;
+    if (newContent.updatedAt !== current.updatedAt) {
+      return {success:false,conflict:true,error:"The portfolio changed in another tab. Refresh the dashboard before publishing."};
     }
-
-    // Revalidate public portfolio cache
-    try {
-      revalidatePath("/");
-      revalidatePath("/admin");
-      revalidatePath("/certificates");
-      revalidatePath("/photography");
-    } catch {
-      // ignore outside request context
+    const updated = { ...mergeContent(current,newContent), updatedAt: new Date().toISOString() };
+    await persistContent(updated,saved?.etag);
+    for (const route of ["/","/admin","/certificates","/photography"]) {
+      try { revalidatePath(route); } catch { /* local test */ }
     }
-
-    return { success: true, content: updated };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to save portfolio content";
-    console.error("Failed to save portfolio content:", err);
-    return { success: false, error: message };
+    return {success:true,content:updated};
+  } catch (err) {
+    console.error("Portfolio persistence failed", err instanceof Error ? err.name : "unknown");
+    return {success:false,error:"Could not save permanently. Your draft is still available; check storage and try again.",unavailable:true};
   }
 }

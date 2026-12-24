@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET() {
-  const content = getPortfolioContent();
+  const content = await getPortfolioContent();
   return NextResponse.json(
     { content },
     {

@@ -1,3 +1,4 @@
+import { readAsset } from "@/lib/portfolio-storage";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
@@ -30,7 +31,20 @@ export async function GET(
     return NextResponse.json({ error: "Invalid filename parameter." }, { status: 400 });
   }
 
+  if (path.basename(filename) !== filename || !/^[A-Za-z0-9_.-]+\.pdf$/.test(filename)) {
+    return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
   const safeFilename = path.basename(filename);
+  try {
+    const asset = await readAsset(safeFilename, "pdf");
+    if (asset) return new NextResponse(asset.body, { headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'attachment; filename="certificate.pdf"',
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex, nofollow",
+    }});
+  } catch { return NextResponse.json({ error: "Private document storage unavailable." }, { status: 503 }); }
   let resolvedPath = path.join(process.cwd(), "vault", "documents", safeFilename);
 
   if (!fs.existsSync(resolvedPath)) {

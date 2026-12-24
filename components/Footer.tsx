@@ -86,6 +86,7 @@ const Footer = ({ email, socialMedia }: FooterProps) => {
           <p className="md:text-base text-sm md:font-normal font-light">
             Copyright © {new Date().getFullYear()} Pamidi Lakshmi Pavananjali
           </p>
+          <a href="/admin" className="ml-3 text-xs text-white-200/70 hover:text-purple underline-offset-4 hover:underline">Owner login</a>
         </div>
 
         <div className="flex items-center md:gap-3 gap-6">

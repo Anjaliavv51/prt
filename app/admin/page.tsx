@@ -1,3 +1,4 @@
+import { storageReady } from "@/lib/portfolio-storage";
 import { redirect } from "next/navigation";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { getPortfolioContent } from "@/lib/portfolio-data";
@@ -22,12 +23,13 @@ export default async function AdminPage() {
   }
 
   // Load persistent content directly on server
-  const content = getPortfolioContent();
+  const content = await getPortfolioContent();
 
   return (
     <AdminDashboardClient
       initialContent={content}
       username={auth.username}
+      persistentStorageReady={storageReady()}
     />
   );
 }

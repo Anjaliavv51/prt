@@ -5,6 +5,7 @@ import { FloatingNav } from "@/components/ui/floating-navbar";
 import BentoGrid from "@/components/Grid";
 import RecentProjects from "@/components/RecentProjects";
 import ResearchSection from "@/components/ResearchSection";
+import CertificateHighlights from "@/components/CertificateHighlights";
 import Experience from "@/components/Experience";
 import Footer from "@/components/Footer";
 import { PortfolioContent } from "@/lib/portfolio-data";
@@ -30,7 +31,8 @@ export default function HomeClient({ initialContent }: HomeClientProps) {
           resumeLink={content.profile.resumeLink || "/resume.pdf"}
         />
         <RecentProjects projects={content.projects} />
-        <ResearchSection />
+        <ResearchSection certificates={content.certificates} projects={content.projects} />
+        <CertificateHighlights certificates={content.certificates} />
         <Experience workExperience={content.workExperience} />
         <Footer
           email={content.profile.email}
