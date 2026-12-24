@@ -271,7 +271,7 @@ export default function PhotographyClient({
                   More Visual Explorations Coming Soon
                 </h3>
                 <p className="text-xs text-neutral-400 mt-2 max-w-xs mx-auto leading-relaxed">
-                  Additional architectural series, macro textures, and visual storytelling pieces currently in curation. TODO(owner): upload more captures.
+                  Additional architectural series, macro textures, and visual storytelling pieces currently in curation.
                 </p>
               </div>
               <a
