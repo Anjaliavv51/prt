@@ -240,8 +240,8 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       "title": "CDHAT-Net: Motor Imagery EEG Classification",
       "des": "Research on motor imagery EEG classification using graph and attention-based deep learning for brain–computer interfaces.",
       "summary": "Research on motor imagery EEG classification using graph and attention-based deep learning for brain–computer interfaces.",
-      "img": "/project-previews/cdhat-net.svg",
-      "image": "/project-previews/cdhat-net.svg",
+      "img": "/project-previews/cdhat-brain-eeg.webp",
+      "image": "/project-previews/cdhat-brain-eeg.webp",
       "tags": [
         "Python",
         "PyTorch",
@@ -260,8 +260,8 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       "title": "Visualizing Transformer",
       "des": "Interactive Transformer explainer with animated encoder–decoder flow, guided matrix calculations, an attention lab, and parameter visualization.",
       "summary": "Interactive Transformer explainer with animated encoder–decoder flow, guided matrix calculations, an attention lab, and parameter visualization.",
-      "img": "/project-previews/transformer.webp",
-      "image": "/project-previews/transformer.webp",
+      "img": "/project-previews/transformer-live.webp",
+      "image": "/project-previews/transformer-live.webp",
       "tags": [
         "HTML",
         "CSS",
@@ -280,8 +280,8 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       "title": "Heart Disease Prediction System",
       "des": "Compared machine learning classifiers for heart disease prediction using data preprocessing, train/test splits, confusion matrices, and ROC-AUC evaluation.",
       "summary": "Compared machine learning classifiers for heart disease prediction using data preprocessing, train/test splits, confusion matrices, and ROC-AUC evaluation.",
-      "img": "/project-previews/heart-disease.svg",
-      "image": "/project-previews/heart-disease.svg",
+      "img": "/project-previews/heart-illustration.webp",
+      "image": "/project-previews/heart-illustration.webp",
       "tags": [
         "Python",
         "Scikit-learn",
@@ -300,8 +300,8 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       "title": "Retro",
       "des": "Vintage e-commerce storefront with an interactive cart and natural-language product search using hybrid RAG retrieval.",
       "summary": "Vintage e-commerce storefront with an interactive cart and natural-language product search using hybrid RAG retrieval.",
-      "img": "/project-previews/retro.webp",
-      "image": "/project-previews/retro.webp",
+      "img": "/project-previews/retro-live.webp",
+      "image": "/project-previews/retro-live.webp",
       "tags": [
         "JavaScript",
         "Node.js",
@@ -337,25 +337,6 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
       "link": "https://github.com/Anjaliavv51/Touch-No-Fire-Game",
       "featured": false
     },
-    {
-      "id": 7,
-      "title": "apex-data-processor",
-      "des": "Concurrent Java Spring Boot profile service with REST lookup, a synchronized LRU cache, in-memory storage, and ordered profile indexing.",
-      "summary": "Concurrent Java Spring Boot profile service with REST lookup, a synchronized LRU cache, in-memory storage, and ordered profile indexing.",
-      "img": "/project-previews/apex.svg",
-      "image": "/project-previews/apex.svg",
-      "tags": [
-        "Java",
-        "Spring Boot",
-        "Maven",
-        "REST API",
-        "Concurrency"
-      ],
-      "iconLists": [],
-      "github": "https://github.com/Anjaliavv51/apex-data-processor",
-      "link": "https://github.com/Anjaliavv51/apex-data-processor",
-      "featured": false
-    }
   ],
   workExperience: [
     {
@@ -485,7 +466,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
     },
   ],
   photography: DEFAULT_PHOTOGRAPHY,
-  updatedAt: "2026-10-19T22:00:00.000Z",
+  updatedAt: "2026-12-24T16:47:35.000Z",
 };
 
 /**
