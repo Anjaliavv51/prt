@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Pamidi Lakshmi Pavananjali",
   },
   description:
-    "Portfolio of Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer. TODO(owner): confirm wording.",
+    "Portfolio of Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer.",
   keywords: [
     "Pamidi Lakshmi Pavananjali",
     "Pavananjali",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     url: "https://prt-bod5.vercel.app",
     title: "Pamidi Lakshmi Pavananjali | AI/ML & Full-Stack Developer",
     description:
-      "Portfolio of Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer. TODO(owner): confirm wording.",
+      "Portfolio of Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer.",
     siteName: "Pamidi Lakshmi Pavananjali Portfolio",
     images: [
       {
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Pamidi Lakshmi Pavananjali | AI/ML & Full-Stack Developer",
     description:
-      "Portfolio of Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer. TODO(owner): confirm wording.",
+      "Portfolio of Pavananjali: AI/ML researcher, full-stack developer, open-source contributor and photographer.",
     images: ["/og.png"],
     creator: "@Pavananjal75042",
   },

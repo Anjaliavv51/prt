@@ -14,7 +14,7 @@ export const gridItems = [
   {
     id: 1,
     title:
-      "I thrive on open-source collaboration, research-driven development, and knowledge sharing. TODO(owner) approve",
+      "I thrive on open-source collaboration, research-driven development, and knowledge sharing.",
     description: "",
     className: "lg:col-span-3 md:col-span-6 md:row-span-4 lg:min-h-[60vh]",
     imgClassName: "w-full h-full",
@@ -25,7 +25,7 @@ export const gridItems = [
   {
     id: 2,
     title:
-      "Based in India (IST), open to global research collaborations and remote opportunities. TODO(owner) confirm",
+      "Based in India (IST), interested in research collaborations and engineering opportunities.",
     description: "",
     className: "lg:col-span-2 md:col-span-3 md:row-span-2",
     imgClassName: "",
@@ -86,8 +86,8 @@ export const testimonials = [
   },
   {
     quote:
-      "Awarded Certificate of Presentation for research on Machine Intelligence and Connected Autonomous Systems at MICA 2025.",
-    name: "Springer & MICA 2025",
+      "Awarded Certificate of Presentation for research on heart disease prediction using machine learning at MICA 2025.",
+    name: "ICFAI University Tripura · MICA 2025",
     title: "International Research Conference",
   },
 ];
@@ -123,28 +123,28 @@ export const workExperience = [
   {
     id: 1,
     title: "AI/ML Researcher & Developer · Research Projects",
-    desc: "Developed CDHAT-Net for Motor Imagery EEG classification; designed ML cardiovascular risk prediction architectures; presented oral research at MICA 2025 (Springer) and ICDMB 2026 (MANIT Bhopal). Dates: 2024 – Present. TODO(owner): confirm lab & dates.",
+    desc: "Developed CDHAT-Net for motor imagery EEG classification; evaluated machine learning models for cardiovascular risk prediction; presented research at MICA 2025 (ICFAI University Tripura) and ICDMB 2026 (MANIT Bhopal).",
     className: "md:col-span-2",
     thumbnail: "/exp3.svg",
   },
   {
     id: 2,
     title: "Open Source Contributor & Maintainer · GSSoC '24",
-    desc: "Ranked 18 as Top Contributor at GirlScript Summer of Code 2024 with 93 merged PRs across open-source codebases; reviewed community PRs and maintained UI repositories. Dates: May 2024 – Aug 2024.",
+    desc: "Ranked 18 as Top Contributor at GirlScript Summer of Code 2024 with 93 merged PRs across open-source codebases; reviewed community PRs and maintained UI repositories.",
     className: "md:col-span-2",
     thumbnail: "/exp2.svg",
   },
   {
     id: 3,
     title: "Full-Stack Web & AI Developer · Open Source",
-    desc: "Engineered performant Next.js, TypeScript, and Three.js applications including Visualizing Transformer and Retro; created accessible UI systems and RESTful API endpoints. Dates: 2023 – Present. TODO(owner): specify organizations.",
+    desc: "Built interactive web projects including Visualizing Transformer and Retro; developed accessible user interfaces and worked with RESTful APIs.",
     className: "md:col-span-2",
     thumbnail: "/exp4.svg",
   },
   {
     id: 4,
     title: "Video Editor & Creative Producer · Freelance / Drśya",
-    desc: "Created high-retention video edits, motion graphics, and visual stories; awarded 2nd Place in Structures and Macro Photography categories by Drśya Multimedia Club. Dates: 2023 – Present. TODO(owner): confirm dates.",
+    desc: "Created video edits, motion graphics, and visual stories; awarded 2nd Place in Structures and Macro Photography categories by Drśya Multimedia Club.",
     className: "md:col-span-2",
     thumbnail: "/exp1.svg",
   },
