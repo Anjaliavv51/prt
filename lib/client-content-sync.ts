@@ -35,6 +35,25 @@ export function mergePortfolioContent(
 }
 
 /**
+ * Accept a content revision only when it is at least as recent as the
+ * current revision. This preserves newer admin edits without restoring
+ * stale portfolio data cached before a deployment.
+ */
+export function mergeCurrentPortfolioContent(
+  base: PortfolioContent,
+  override?: Partial<PortfolioContent> | null
+): PortfolioContent {
+  const baseTime = Date.parse(base.updatedAt || "");
+  const overrideTime = Date.parse(override?.updatedAt || "");
+  if (
+    !override ||
+    !Number.isFinite(overrideTime) ||
+    (Number.isFinite(baseTime) && overrideTime < baseTime)
+  ) return base;
+  return mergePortfolioContent(base, override);
+}
+
+/**
  * Get client-stored portfolio content merged cleanly with initial server content
  */
 export function getStoredPortfolioContent(initial: PortfolioContent): PortfolioContent {
@@ -47,8 +66,8 @@ export function getStoredPortfolioContent(initial: PortfolioContent): PortfolioC
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return initial;
 
-    // Merge stored content over initial content so all admin edits are retained
-    return mergePortfolioContent(initial, parsed);
+    // Only restore stored content when its revision is current.
+    return mergeCurrentPortfolioContent(initial, parsed);
   } catch (err) {
     console.warn("Could not read portfolio content from localStorage:", err);
   }
@@ -96,9 +115,9 @@ export function setStoredPortfolioContent(content: PortfolioContent): void {
  * pages, and components in real time.
  */
 export function useLivePortfolioContent(initial: PortfolioContent): PortfolioContent {
-  const [content, setContent] = useState<PortfolioContent>(() =>
-    getStoredPortfolioContent(initial)
-  );
+  // Match the server-rendered first paint; restore newer client changes
+  // after mounting rather than replacing the new page during hydration.
+  const [content, setContent] = useState<PortfolioContent>(initial);
 
   useEffect(() => {
     // 1. Initial sync from localStorage on mount
@@ -109,7 +128,7 @@ export function useLivePortfolioContent(initial: PortfolioContent): PortfolioCon
     const handleUpdate = (e: Event) => {
       const customEvent = e as CustomEvent<PortfolioContent>;
       if (customEvent.detail) {
-        setContent((curr) => mergePortfolioContent(curr, customEvent.detail));
+        setContent((curr) => mergeCurrentPortfolioContent(curr, customEvent.detail));
       } else {
         setContent(getStoredPortfolioContent(initial));
       }
@@ -120,7 +139,7 @@ export function useLivePortfolioContent(initial: PortfolioContent): PortfolioCon
       if (e.key === PORTFOLIO_STORAGE_KEY && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
-          setContent((curr) => mergePortfolioContent(curr, parsed));
+          setContent((curr) => mergeCurrentPortfolioContent(curr, parsed));
         } catch {}
       }
     };
@@ -132,7 +151,7 @@ export function useLivePortfolioContent(initial: PortfolioContent): PortfolioCon
         broadcastChannel = new BroadcastChannel(PORTFOLIO_BROADCAST_CHANNEL);
         broadcastChannel.onmessage = (event) => {
           if (event.data?.type === "SYNC_PORTFOLIO" && event.data?.payload) {
-            setContent((curr) => mergePortfolioContent(curr, event.data.payload));
+            setContent((curr) => mergeCurrentPortfolioContent(curr, event.data.payload));
           }
         };
       } catch (bcErr) {
@@ -147,7 +166,7 @@ export function useLivePortfolioContent(initial: PortfolioContent): PortfolioCon
       .then((data) => {
         if (!isCancelled && data?.content) {
           setContent((curr) => {
-            const merged = mergePortfolioContent(curr, data.content);
+            const merged = mergeCurrentPortfolioContent(curr, data.content);
             try {
               // Update local storage if server payload has updates
               localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(merged));
