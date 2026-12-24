@@ -19,6 +19,7 @@ interface NormalizedProject {
   iconLists?: string[];
   github: string;
   live?: string;
+  sourceLabel?: string;
 }
 
 const RecentProjects = ({ projects }: RecentProjectsProps) => {
@@ -37,7 +38,7 @@ const RecentProjects = ({ projects }: RecentProjectsProps) => {
     const github =
       (item.github as string) ||
       (item.link as string) ||
-      "https://github.com/Anjaliavv51";
+      "";
     const live =
       typeof item.live === "string" && item.live.trim() !== ""
         ? (item.live as string)
@@ -58,6 +59,7 @@ const RecentProjects = ({ projects }: RecentProjectsProps) => {
       iconLists,
       github,
       live,
+      sourceLabel: typeof item.sourceLabel === "string" ? item.sourceLabel : undefined,
     };
   });
 
@@ -73,7 +75,9 @@ const RecentProjects = ({ projects }: RecentProjectsProps) => {
       <div className="flex flex-wrap items-center justify-center p-4 gap-16 mt-10">
         {displayProjects.map((item) => {
           const primaryLink = item.live || item.github;
-          const displayDomain = primaryLink.replace(/^https?:\/\//, "").replace(/\/$/, "");
+          const displayDomain = primaryLink
+            ? primaryLink.replace(/^https?:\/\//, "").replace(/\/$/, "")
+            : (item.sourceLabel || "Project preview");
 
           return (
             <div
@@ -82,7 +86,7 @@ const RecentProjects = ({ projects }: RecentProjectsProps) => {
             >
               <PinContainer
                 title={displayDomain}
-                href={primaryLink}
+                href={primaryLink || undefined}
               >
                 <div className="relative flex items-center justify-center sm:w-96 w-[82vw] max-w-xs sm:max-w-none overflow-hidden h-[20vh] lg:h-[26vh] mb-6 rounded-2xl">
                   <div
@@ -157,24 +161,28 @@ const RecentProjects = ({ projects }: RecentProjectsProps) => {
                         href={item.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`View source code of ${item.title} on GitHub`}
+                        aria-label={item.sourceLabel ? `${item.sourceLabel}: ${item.title}` : `View source code of ${item.title} on GitHub`}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white text-xs font-medium border border-white/10 transition-colors"
                       >
                         <FaGithub className="text-xs" />
                         <span>GitHub</span>
                       </a>
                     </>
-                  ) : (
+                  ) : item.github ? (
                     <a
                       href={item.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`View source code of ${item.title} on GitHub`}
+                      aria-label={item.sourceLabel ? `${item.sourceLabel}: ${item.title}` : `View source code of ${item.title} on GitHub`}
                       className="w-full inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white text-xs font-semibold border border-white/15 transition-colors"
                     >
                       <FaGithub className="text-sm text-purple" />
-                      <span>View on GitHub</span>
+                      <span>{item.sourceLabel || "View on GitHub"}</span>
                     </a>
+                  ) : (
+                    <span className="w-full inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] text-neutral-400 text-xs font-medium border border-white/15">
+                      {item.sourceLabel || "Project overview"}
+                    </span>
                   )}
                 </div>
               </PinContainer>
