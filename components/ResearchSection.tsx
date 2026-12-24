@@ -45,7 +45,7 @@ const researchPapers = [
     date: "2024 – Present",
     credentialId: "BCI-MI-2025",
     issuer: "Academic Research",
-    image: "/b5.svg",
+    image: "/project-previews/cdhat-net.svg",
     description:
       "Deep learning research on motor imagery EEG classification using attention-based graph modeling for brain–computer interfaces.",
     tags: ["Brain-Computer Interface", "EEG Decoding", "Graph Neural Networks", "Attention Mechanisms"],

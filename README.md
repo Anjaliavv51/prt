@@ -153,8 +153,7 @@ A few things I've built (more on the [live site](https://prt-bod5.vercel.app/#pr
 |---|---|
 | [**Retro**](https://github.com/Anjaliavv51/Retro) | A vintage-themed open-source web app and collaborative platform |
 | [**Touch-No-Fire-Game**](https://github.com/Anjaliavv51/Touch-No-Fire-Game) | A browser mini-game: dodge obstacles while the fire keeps multiplying |
-| [**Heart Disease Prediction**](https://github.com/Anjaliavv51/Heart_disease) | An ML tool that predicts heart disease risk with ensemble algorithms |
-| [**Animated iPhone 3D Website**](https://github.com/Anjaliavv51/3d-portfolio) | An iPhone 15 Pro site recreated with GSAP and Three.js |
+| [**Heart Disease Prediction**](https://github.com/Anjaliavv51/HeartDisease) | Ensemble classifier evaluation for heart disease prediction (private repository) |
 
 ## 📬 Contact
 
